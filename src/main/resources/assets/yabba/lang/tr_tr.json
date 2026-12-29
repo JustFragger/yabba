@@ -1,0 +1,8 @@
+{
+	"itemGroup.yabba": "YABBA",
+	"lang.yabba.item": "Eşya: %s",
+	"lang.yabba.item_count": "%s / %s eşya",
+	"lang.yabba.item_count_inf": "%s eşya",
+	"lang.yabba.item_count_max": "Max %s yığın/stack",
+	"block.yabba.item_barrel": "Eşya Fıçısı"
+}

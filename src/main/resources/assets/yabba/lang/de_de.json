@@ -1,0 +1,8 @@
+{
+	"itemGroup.yabba": "YABBA",
+	"lang.yabba.item": "Item: %s",
+	"lang.yabba.item_count": "%s / %s Items",
+	"lang.yabba.item_count_inf": "%s Items",
+	"lang.yabba.item_count_max": "Max %s Stacks",
+	"block.yabba.item_barrel": "Item-Fass"
+}

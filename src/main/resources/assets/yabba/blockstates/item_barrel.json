@@ -1,0 +1,19 @@
+{
+	"variants": {
+		"facing=north": {
+			"model": "yabba:block/item_barrel"
+		},
+		"facing=east": {
+			"model": "yabba:block/item_barrel",
+			"y": 90
+		},
+		"facing=south": {
+			"model": "yabba:block/item_barrel",
+			"y": 180
+		},
+		"facing=west": {
+			"model": "yabba:block/item_barrel",
+			"y": 270
+		}
+	}
+}

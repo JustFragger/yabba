@@ -1,9 +1,0 @@
-{
-	"type": "minecraft:crafting_shapeless",
-	"group": "yabba:upgrade_tier",
-	"result": {"item": "upgrade_star_tier", "count": 64},
-	"ingredients": [
-		{"item": "upgrade_blank"},
-		{"type": "forge:ore_dict", "ore": "netherStar"}
-	]
-}

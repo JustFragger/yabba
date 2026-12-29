@@ -1,0 +1,23 @@
+{
+	"parent": "minecraft:block/block",
+	"loader": "neoforge:composite",
+	"textures": {
+		"particle": "minecraft:block/oak_planks"
+	},
+	"children": {
+		"barrel": {
+			"parent": "yabba:block/barrel/barrel",
+			"textures": {
+				"skin_n": "minecraft:block/oak_planks",
+				"skin_e": "minecraft:block/oak_planks",
+				"skin_s": "minecraft:block/oak_planks",
+				"skin_w": "minecraft:block/oak_planks",
+				"skin_u": "minecraft:block/oak_planks",
+				"skin_d": "minecraft:block/oak_planks"
+			}
+		},
+		"band": {
+			"parent": "yabba:block/barrel/barrel_cutout"
+		}
+	}
+}

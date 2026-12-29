@@ -1,0 +1,8 @@
+{
+	"itemGroup.yabba": "YABBA",
+	"lang.yabba.item": "物品: %s",
+	"lang.yabba.item_count": "%s / %s 个物品",
+	"lang.yabba.item_count_inf": "%s 个物品",
+	"lang.yabba.item_count_max": "最大 %s 组",
+	"block.yabba.item_barrel": "储物桶"
+}

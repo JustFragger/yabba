@@ -1,0 +1,8 @@
+{
+	"itemGroup.yabba": "YABBA",
+	"lang.yabba.item": "Предмет: %s",
+	"lang.yabba.item_count": "%s / %s предметов",
+	"lang.yabba.item_count_inf": "%s предметов",
+	"lang.yabba.item_count_max": "Макс. %s стаков",
+	"block.yabba.item_barrel": "Предметная бочка"
+}

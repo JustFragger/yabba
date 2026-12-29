@@ -1,9 +1,10 @@
 {
+	"render_type": "minecraft:cutout",
 	"parent": "block/block",
 	"credit": "Made with Blockbench",
 	"textures": {
-		"borders": "yabba:blocks/barrel_solid_borders",
-		"borders_window": "yabba:blocks/barrel_solid_borders_window"
+		"borders": "yabba:block/barrel_solid_borders",
+		"borders_window": "yabba:block/barrel_solid_borders_window"
 	},
 	"elements": [
 		{
