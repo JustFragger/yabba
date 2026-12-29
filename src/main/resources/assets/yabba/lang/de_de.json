@@ -4,5 +4,20 @@
 	"lang.yabba.item_count": "%s / %s Items",
 	"lang.yabba.item_count_inf": "%s Items",
 	"lang.yabba.item_count_max": "Max %s Stacks",
-	"block.yabba.item_barrel": "Item-Fass"
+	"block.yabba.item_barrel": "Item-Fass",
+	"item.yabba.upgrade.desc": "Fassupgrade",
+	"item.yabba.upgrade_blank": "Leer",
+	"item.yabba.upgrade_iron_tier": "Holz zu Eisen",
+	"item.yabba.upgrade_gold_tier": "Eisen zu Gold",
+	"item.yabba.upgrade_diamond_tier": "Gold zu Diamant",
+	"item.yabba.upgrade_star_tier": "Unendliche Kapazität",
+	"item.yabba.upgrade_creative": "Kreativfass",
+	"item.yabba.upgrade_obsidian_shell": "Obsidianhülle",
+	"item.yabba.upgrade_void": "Gegenstände löschen",
+	"lang.yabba.upgrades": "Upgrades:",
+	"yabba.tier": "Stufe",
+	"yabba.tier.wood": "Holz",
+	"yabba.tier.iron": "Eisen",
+	"yabba.tier.gold": "Gold",
+	"yabba.tier.diamond": "Diamant"
 }

@@ -2,6 +2,7 @@ package com.latmod.yabba.block;
 
 import com.latmod.yabba.YabbaConfig;
 import com.latmod.yabba.YabbaRegistry;
+import com.latmod.yabba.item.UpgradeItem;
 import com.mojang.serialization.MapCodec;
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.BlockPos;
@@ -14,6 +15,8 @@ import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.TooltipFlag;
 import net.minecraft.world.item.context.BlockPlaceContext;
+import net.minecraft.world.level.BlockGetter;
+import net.minecraft.world.level.Explosion;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.BaseEntityBlock;
 import net.minecraft.world.level.block.Block;
@@ -118,7 +121,7 @@ public class ItemBarrelBlock extends BaseEntityBlock
 
 	/**
 	 * Right-click inserts the held stack, a second quick click inserts everything that matches from the inventory.
-	 * This is also called with an empty hand.
+	 * Upgrades are installed instead. This is also called with an empty hand.
 	 */
 	@Override
 	protected ItemInteractionResult useItemOn(ItemStack stack, BlockState state, Level level, BlockPos pos, Player player, InteractionHand hand, BlockHitResult hit)
@@ -130,6 +133,18 @@ public class ItemBarrelBlock extends BaseEntityBlock
 
 		if (hand == InteractionHand.MAIN_HAND && !level.isClientSide && level.getBlockEntity(pos) instanceof ItemBarrelBlockEntity barrel)
 		{
+			if (stack.getItem() instanceof UpgradeItem upgrade)
+			{
+				Component error = barrel.installUpgrade(stack, upgrade, player);
+
+				if (error != null)
+				{
+					player.displayClientMessage(error, true);
+				}
+
+				return ItemInteractionResult.SUCCESS;
+			}
+
 			long time = level.getGameTime();
 
 			if (time - barrel.lastClick <= DOUBLE_CLICK_TICKS)
@@ -151,11 +166,40 @@ public class ItemBarrelBlock extends BaseEntityBlock
 	public void appendHoverText(ItemStack stack, Item.TooltipContext context, List<Component> tooltip, TooltipFlag flag)
 	{
 		BarrelContents contents = stack.get(YabbaRegistry.BARREL_CONTENTS);
+		BarrelUpgrades barrelUpgrades = stack.get(YabbaRegistry.BARREL_UPGRADES);
+		List<ItemStack> upgrades = barrelUpgrades == null ? List.of() : barrelUpgrades.stacks();
 
 		if (contents != null)
 		{
 			tooltip.add(Component.translatable("lang.yabba.item", contents.item().getHoverName().copy().withStyle(ChatFormatting.YELLOW)));
+		}
+
+		tooltip.add(Component.translatable("yabba.tier").append(": ").append(Component.translatable(ItemBarrelBlockEntity.getTier(upgrades).getLangKey())));
+
+		if (contents != null && !ItemBarrelBlockEntity.isCreative(upgrades))
+		{
 			tooltip.add(Component.translatable("lang.yabba.item_count_inf", contents.count()));
 		}
+
+		if (!upgrades.isEmpty())
+		{
+			tooltip.add(Component.translatable("lang.yabba.upgrades"));
+
+			for (ItemStack upgrade : upgrades)
+			{
+				tooltip.add(Component.literal("> ").append(upgrade.getHoverName().copy().withStyle(ChatFormatting.YELLOW)));
+			}
+		}
+	}
+
+	@Override
+	public float getExplosionResistance(BlockState state, BlockGetter level, BlockPos pos, Explosion explosion)
+	{
+		if (level.getBlockEntity(pos) instanceof ItemBarrelBlockEntity barrel && barrel.hasUpgrade(YabbaRegistry.UPGRADE_OBSIDIAN_SHELL))
+		{
+			return Float.MAX_VALUE;
+		}
+
+		return super.getExplosionResistance(state, level, pos, explosion);
 	}
 }

@@ -1,0 +1,25 @@
+{
+	"type": "minecraft:crafting_shaped",
+	"category": "misc",
+	"group": "yabba:upgrade_blank",
+	"pattern": [
+		"SSS",
+		"PCP",
+		"SSS"
+	],
+	"key": {
+		"S": {
+			"tag": "minecraft:slabs"
+		},
+		"P": {
+			"item": "minecraft:paper"
+		},
+		"C": {
+			"tag": "c:chests/wooden"
+		}
+	},
+	"result": {
+		"id": "yabba:upgrade_blank",
+		"count": 16
+	}
+}

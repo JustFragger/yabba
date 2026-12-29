@@ -3,21 +3,33 @@ package com.latmod.yabba.block;
 import com.latmod.yabba.YabbaConfig;
 import com.latmod.yabba.YabbaRegistry;
 import com.latmod.yabba.core.BarrelMath;
+import com.latmod.yabba.core.Tier;
+import com.latmod.yabba.item.TierUpgradeItem;
+import com.latmod.yabba.item.UpgradeItem;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.core.component.DataComponentMap;
 import net.minecraft.nbt.CompoundTag;
+import net.minecraft.nbt.ListTag;
+import net.minecraft.nbt.Tag;
+import net.minecraft.network.chat.Component;
 import net.minecraft.network.protocol.Packet;
 import net.minecraft.network.protocol.game.ClientGamePacketListener;
 import net.minecraft.network.protocol.game.ClientboundBlockEntityDataPacket;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.level.ItemLike;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
 import net.neoforged.neoforge.items.IItemHandler;
 import net.neoforged.neoforge.items.ItemHandlerHelper;
+
+import javax.annotation.Nullable;
+import java.util.ArrayList;
+import java.util.List;
 
 /**
  * Slot 0 only accepts items and always looks empty, slot 1 only gives items out.
@@ -32,6 +44,7 @@ public class ItemBarrelBlockEntity extends BlockEntity implements IItemHandler
 	/** Stack size is always 1, or the stack is empty when nothing is stored. */
 	private ItemStack storedItem = ItemStack.EMPTY;
 	private int count = 0;
+	private List<ItemStack> upgrades = List.of();
 	long lastClick = -1000L;
 
 	public ItemBarrelBlockEntity(BlockPos pos, BlockState state)
@@ -51,7 +64,101 @@ public class ItemBarrelBlockEntity extends BlockEntity implements IItemHandler
 
 	public int getCapacity(ItemStack stack)
 	{
-		return BarrelMath.capacity(YabbaConfig.WOOD_MAX_ITEM_STACKS.get(), stack.getMaxStackSize());
+		return YabbaConfig.getCapacity(getTier(), stack.getMaxStackSize());
+	}
+
+	public List<ItemStack> getUpgrades()
+	{
+		return upgrades;
+	}
+
+	public boolean hasUpgrade(ItemLike upgrade)
+	{
+		return hasUpgrade(upgrades, upgrade.asItem());
+	}
+
+	private static boolean hasUpgrade(List<ItemStack> upgrades, Item upgrade)
+	{
+		for (ItemStack stack : upgrades)
+		{
+			if (stack.is(upgrade))
+			{
+				return true;
+			}
+		}
+
+		return false;
+	}
+
+	public boolean isCreative()
+	{
+		return isCreative(upgrades);
+	}
+
+	static boolean isCreative(List<ItemStack> upgrades)
+	{
+		return hasUpgrade(upgrades, YabbaRegistry.UPGRADE_CREATIVE.get());
+	}
+
+	public Tier getTier()
+	{
+		return getTier(upgrades);
+	}
+
+	static Tier getTier(List<ItemStack> upgrades)
+	{
+		Tier tier = Tier.WOOD;
+
+		for (ItemStack stack : upgrades)
+		{
+			if (stack.getItem() instanceof TierUpgradeItem item && item.tier.compareTo(tier) > 0)
+			{
+				tier = item.tier;
+			}
+		}
+
+		return tier;
+	}
+
+	/**
+	 * Installs one upgrade from the stack and uses it up.
+	 *
+	 * @return why the upgrade can't be installed, or null if it was
+	 */
+	@Nullable
+	public Component installUpgrade(ItemStack stack, UpgradeItem item, Player player)
+	{
+		if (hasUpgrade(item))
+		{
+			return Component.translatable("yabba.upgrade.error.duplicate");
+		}
+		else if (upgrades.size() >= BarrelUpgrades.MAX_UPGRADES)
+		{
+			return Component.translatable("yabba.upgrade.error.full");
+		}
+
+		Component error = item.getInstallError(this, player);
+
+		if (error == null)
+		{
+			List<ItemStack> list = new ArrayList<>(upgrades);
+			list.add(stack.copyWithCount(1));
+			setUpgrades(list);
+			stack.consume(1, player);
+			contentsChanged();
+		}
+
+		return error;
+	}
+
+	private void setUpgrades(List<ItemStack> list)
+	{
+		upgrades = List.copyOf(list);
+
+		if (isCreative() && count > 0)
+		{
+			count = 1; // The real count no longer matters
+		}
 	}
 
 	private void setContents(ItemStack item, int newCount)
@@ -103,6 +210,13 @@ public class ItemBarrelBlockEntity extends BlockEntity implements IItemHandler
 			tag.put("Item", storedItem.save(registries));
 			tag.putInt("Count", count);
 		}
+
+		if (!upgrades.isEmpty())
+		{
+			ListTag list = new ListTag();
+			upgrades.forEach(stack -> list.add(stack.save(registries)));
+			tag.put("Upgrades", list);
+		}
 	}
 
 	@Override
@@ -110,6 +224,16 @@ public class ItemBarrelBlockEntity extends BlockEntity implements IItemHandler
 	{
 		super.loadAdditional(tag, registries);
 		setContents(ItemStack.parseOptional(registries, tag.getCompound("Item")), tag.getInt("Count"));
+
+		List<ItemStack> list = new ArrayList<>();
+
+		for (Tag upgrade : tag.getList("Upgrades", Tag.TAG_COMPOUND))
+		{
+			// Skips upgrades that no longer exist
+			ItemStack.parse(registries, upgrade).ifPresent(list::add);
+		}
+
+		setUpgrades(list);
 	}
 
 	@Override
@@ -122,6 +246,13 @@ public class ItemBarrelBlockEntity extends BlockEntity implements IItemHandler
 		{
 			setContents(contents.item(), contents.count());
 		}
+
+		BarrelUpgrades barrelUpgrades = input.get(YabbaRegistry.BARREL_UPGRADES);
+
+		if (barrelUpgrades != null)
+		{
+			setUpgrades(barrelUpgrades.stacks());
+		}
 	}
 
 	@Override
@@ -133,6 +264,11 @@ public class ItemBarrelBlockEntity extends BlockEntity implements IItemHandler
 		{
 			builder.set(YabbaRegistry.BARREL_CONTENTS, new BarrelContents(storedItem, count));
 		}
+
+		if (!upgrades.isEmpty())
+		{
+			builder.set(YabbaRegistry.BARREL_UPGRADES, new BarrelUpgrades(upgrades));
+		}
 	}
 
 	@Override
@@ -142,6 +278,7 @@ public class ItemBarrelBlockEntity extends BlockEntity implements IItemHandler
 		super.removeComponentsFromTag(tag);
 		tag.remove("Item");
 		tag.remove("Count");
+		tag.remove("Upgrades");
 	}
 
 	@Override
@@ -153,7 +290,12 @@ public class ItemBarrelBlockEntity extends BlockEntity implements IItemHandler
 	@Override
 	public ItemStack getStackInSlot(int slot)
 	{
-		return slot == OUTPUT_SLOT && count > 0 ? storedItem.copyWithCount(count) : ItemStack.EMPTY;
+		if (slot != OUTPUT_SLOT || count <= 0)
+		{
+			return ItemStack.EMPTY;
+		}
+
+		return storedItem.copyWithCount(isCreative() ? BarrelMath.MAX_ITEMS / 2 : count);
 	}
 
 	@Override
@@ -180,27 +322,48 @@ public class ItemBarrelBlockEntity extends BlockEntity implements IItemHandler
 		{
 			return stack;
 		}
-
-		int inserted = BarrelMath.insertAmount(count, getCapacity(stack), stack.getCount());
-
-		if (inserted <= 0)
+		else if (isCreative())
 		{
-			return stack;
+			return ItemStack.EMPTY;
 		}
 
-		if (!simulate)
+		int capacity = getCapacity(stack);
+		int inserted = BarrelMath.insertAmount(count, capacity, stack.getCount());
+
+		if (inserted > 0 && !simulate)
 		{
 			setContents(stack, count + inserted);
+
+			if (count >= capacity && getTier().hasInfiniteCapacity() && YabbaConfig.TRANSFORM_STAR_TO_CREATIVE.get())
+			{
+				transformToCreative();
+			}
+
 			contentsChanged();
 		}
 
-		return stack.copyWithCount(stack.getCount() - inserted);
+		if (hasUpgrade(YabbaRegistry.UPGRADE_VOID))
+		{
+			return ItemStack.EMPTY;
+		}
+
+		return inserted <= 0 ? stack : stack.copyWithCount(stack.getCount() - inserted);
+	}
+
+	private void transformToCreative()
+	{
+		List<ItemStack> list = new ArrayList<>(upgrades);
+		list.removeIf(stack -> stack.getItem() instanceof TierUpgradeItem);
+		list.add(new ItemStack(YabbaRegistry.UPGRADE_CREATIVE.get()));
+		setUpgrades(list);
 	}
 
 	@Override
 	public ItemStack extractItem(int slot, int amount, boolean simulate)
 	{
-		int extracted = slot == OUTPUT_SLOT ? BarrelMath.extractAmount(count, amount, storedItem.getMaxStackSize()) : 0;
+		boolean creative = isCreative() && count > 0;
+		int available = creative ? BarrelMath.MAX_ITEMS : count;
+		int extracted = slot == OUTPUT_SLOT ? BarrelMath.extractAmount(available, amount, storedItem.getMaxStackSize()) : 0;
 
 		if (extracted <= 0)
 		{
@@ -209,7 +372,7 @@ public class ItemBarrelBlockEntity extends BlockEntity implements IItemHandler
 
 		ItemStack stack = storedItem.copyWithCount(extracted);
 
-		if (!simulate)
+		if (!simulate && !creative)
 		{
 			setContents(storedItem, count - extracted);
 			contentsChanged();

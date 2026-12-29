@@ -4,5 +4,20 @@
 	"lang.yabba.item_count": "%s / %s eşya",
 	"lang.yabba.item_count_inf": "%s eşya",
 	"lang.yabba.item_count_max": "Max %s yığın/stack",
-	"block.yabba.item_barrel": "Eşya Fıçısı"
+	"block.yabba.item_barrel": "Eşya Fıçısı",
+	"item.yabba.upgrade.desc": "Fıçı Yükseltmesi",
+	"item.yabba.upgrade_blank": "Boş Fıçı Yükseltmesi",
+	"item.yabba.upgrade_iron_tier": "Demir Seviyesi",
+	"item.yabba.upgrade_gold_tier": "Altın Seviyesi",
+	"item.yabba.upgrade_diamond_tier": "Elmas Seviyesi",
+	"item.yabba.upgrade_star_tier": "Sonsuz Kapasite",
+	"item.yabba.upgrade_creative": "Yaratıcı Fıçısı",
+	"item.yabba.upgrade_obsidian_shell": "Obsidyen Kaplama",
+	"item.yabba.upgrade_void": "Eşyaları Yok Edici",
+	"lang.yabba.upgrades": "Yükseltmeler:",
+	"yabba.tier": "Tier",
+	"yabba.tier.wood": "Wood",
+	"yabba.tier.iron": "Iron",
+	"yabba.tier.gold": "Gold",
+	"yabba.tier.diamond": "Diamond"
 }

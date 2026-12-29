@@ -4,5 +4,21 @@
 	"lang.yabba.item_count": "%s / %s предметов",
 	"lang.yabba.item_count_inf": "%s предметов",
 	"lang.yabba.item_count_max": "Макс. %s стаков",
-	"block.yabba.item_barrel": "Предметная бочка"
+	"block.yabba.item_barrel": "Предметная бочка",
+	"item.yabba.upgrade.desc": "Обновление для бочки",
+	"item.yabba.upgrade_blank": "Чистое обновление для бочки",
+	"item.yabba.upgrade_iron_tier": "Железный уровень",
+	"item.yabba.upgrade_gold_tier": "Золотой уровень",
+	"item.yabba.upgrade_diamond_tier": "Алмазный уровень",
+	"item.yabba.upgrade_star_tier": "Бесконечная ёмкость",
+	"item.yabba.upgrade_creative": "Творческая бочка",
+	"item.yabba.upgrade_obsidian_shell": "Обсидиановая оболочка",
+	"item.yabba.upgrade_void": "Опустошитель предметов",
+	"lang.yabba.upgrades": "Обновления:",
+	"yabba.tier": "Уровень",
+	"yabba.tier.wood": "Дерево",
+	"yabba.tier.iron": "Железо",
+	"yabba.tier.gold": "Золото",
+	"yabba.tier.diamond": "Алмаз",
+	"yabba.tier.star": "Звезда"
 }

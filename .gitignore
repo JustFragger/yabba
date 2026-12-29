@@ -13,3 +13,5 @@ repo/
 /*.iml
 /*.ipr
 /*.iws
+# VS Code files, contain local paths
+.vscode/

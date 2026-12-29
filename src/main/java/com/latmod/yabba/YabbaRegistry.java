@@ -1,13 +1,19 @@
 package com.latmod.yabba;
 
 import com.latmod.yabba.block.BarrelContents;
+import com.latmod.yabba.block.BarrelUpgrades;
 import com.latmod.yabba.block.ItemBarrelBlock;
 import com.latmod.yabba.block.ItemBarrelBlockEntity;
+import com.latmod.yabba.core.Tier;
+import com.latmod.yabba.item.CreativeUpgradeItem;
+import com.latmod.yabba.item.TierUpgradeItem;
+import com.latmod.yabba.item.UpgradeItem;
 import net.minecraft.core.component.DataComponentType;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.item.BlockItem;
 import net.minecraft.world.item.CreativeModeTab;
+import net.minecraft.world.item.Item;
 import net.minecraft.world.level.block.SoundType;
 import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.block.state.BlockBehaviour;
@@ -36,6 +42,15 @@ public final class YabbaRegistry
 
 	public static final DeferredItem<BlockItem> ITEM_BARREL_ITEM = ITEMS.registerSimpleBlockItem(ITEM_BARREL);
 
+	public static final DeferredItem<Item> UPGRADE_BLANK = ITEMS.registerSimpleItem("upgrade_blank");
+	public static final DeferredItem<TierUpgradeItem> UPGRADE_IRON_TIER = ITEMS.registerItem("upgrade_iron_tier", p -> new TierUpgradeItem(Tier.IRON, p));
+	public static final DeferredItem<TierUpgradeItem> UPGRADE_GOLD_TIER = ITEMS.registerItem("upgrade_gold_tier", p -> new TierUpgradeItem(Tier.GOLD, p));
+	public static final DeferredItem<TierUpgradeItem> UPGRADE_DIAMOND_TIER = ITEMS.registerItem("upgrade_diamond_tier", p -> new TierUpgradeItem(Tier.DIAMOND, p));
+	public static final DeferredItem<TierUpgradeItem> UPGRADE_STAR_TIER = ITEMS.registerItem("upgrade_star_tier", p -> new TierUpgradeItem(Tier.STAR, p));
+	public static final DeferredItem<CreativeUpgradeItem> UPGRADE_CREATIVE = ITEMS.registerItem("upgrade_creative", CreativeUpgradeItem::new);
+	public static final DeferredItem<UpgradeItem> UPGRADE_OBSIDIAN_SHELL = ITEMS.registerItem("upgrade_obsidian_shell", UpgradeItem::new);
+	public static final DeferredItem<UpgradeItem> UPGRADE_VOID = ITEMS.registerItem("upgrade_void", UpgradeItem::new);
+
 	public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<ItemBarrelBlockEntity>> ITEM_BARREL_ENTITY = BLOCK_ENTITIES.register("item_barrel",
 			() -> BlockEntityType.Builder.of(ItemBarrelBlockEntity::new, ITEM_BARREL.get()).build(null));
 
@@ -45,10 +60,16 @@ public final class YabbaRegistry
 	public static final DeferredHolder<DataComponentType<?>, DataComponentType<BarrelContents>> BARREL_CONTENTS = COMPONENTS.registerComponentType("barrel_contents",
 			builder -> builder.persistent(BarrelContents.CODEC).networkSynchronized(BarrelContents.STREAM_CODEC));
 
+	/**
+	 * The upgrades of a barrel while it is an item. Absent when it has none.
+	 */
+	public static final DeferredHolder<DataComponentType<?>, DataComponentType<BarrelUpgrades>> BARREL_UPGRADES = COMPONENTS.registerComponentType("barrel_upgrades",
+			builder -> builder.persistent(BarrelUpgrades.CODEC).networkSynchronized(BarrelUpgrades.STREAM_CODEC));
+
 	public static final DeferredHolder<CreativeModeTab, CreativeModeTab> TAB = TABS.register("yabba", () -> CreativeModeTab.builder()
 			.title(Component.translatable("itemGroup.yabba"))
 			.icon(() -> ITEM_BARREL_ITEM.get().getDefaultInstance())
-			.displayItems((params, output) -> output.accept(ITEM_BARREL_ITEM.get()))
+			.displayItems((params, output) -> ITEMS.getEntries().forEach(item -> output.accept(item.get())))
 			.build());
 
 	private YabbaRegistry()

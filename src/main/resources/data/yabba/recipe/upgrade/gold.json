@@ -1,0 +1,20 @@
+{
+	"type": "minecraft:crafting_shaped",
+	"category": "misc",
+	"group": "yabba:upgrade_tier",
+	"pattern": [
+		"IUI"
+	],
+	"key": {
+		"U": {
+			"item": "yabba:upgrade_blank"
+		},
+		"I": {
+			"tag": "c:ingots/gold"
+		}
+	},
+	"result": {
+		"id": "yabba:upgrade_gold_tier",
+		"count": 1
+	}
+}

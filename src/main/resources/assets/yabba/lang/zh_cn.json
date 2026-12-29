@@ -4,5 +4,20 @@
 	"lang.yabba.item_count": "%s / %s 个物品",
 	"lang.yabba.item_count_inf": "%s 个物品",
 	"lang.yabba.item_count_max": "最大 %s 组",
-	"block.yabba.item_barrel": "储物桶"
+	"block.yabba.item_barrel": "储物桶",
+	"item.yabba.upgrade.desc": "桶升级",
+	"item.yabba.upgrade_blank": "空白桶升级",
+	"item.yabba.upgrade_iron_tier": "铁升级",
+	"item.yabba.upgrade_gold_tier": "金升级",
+	"item.yabba.upgrade_diamond_tier": "钻石升级",
+	"item.yabba.upgrade_star_tier": "无限容量升级",
+	"item.yabba.upgrade_creative": "创造模式升级",
+	"item.yabba.upgrade_obsidian_shell": "黑曜石外壳升级",
+	"item.yabba.upgrade_void": "虚无升级",
+	"lang.yabba.upgrades": "升级:",
+	"yabba.tier": "桶等级",
+	"yabba.tier.wood": "木",
+	"yabba.tier.iron": "铁",
+	"yabba.tier.gold": "金",
+	"yabba.tier.diamond": "钻石"
 }

@@ -61,16 +61,29 @@ public class ItemBarrelRenderer implements BlockEntityRenderer<ItemBarrelBlockEn
 
 		if (isLookedAt(barrel))
 		{
-			int maxStackSize = item.getMaxStackSize();
-			String count = Minecraft.getInstance().player.isShiftKeyDown()
-					? barrel.getCount() + " / " + barrel.getCapacity(item)
-					: BarrelMath.formatCount(barrel.getCount(), maxStackSize);
-
-			renderText(Component.literal(count), 0.425F, pose, buffers);
+			renderText(Component.literal(getCountText(barrel, item)), 0.425F, pose, buffers);
 			renderText(Component.literal(ChatFormatting.stripFormatting(item.getHoverName().getString())).withStyle(ChatFormatting.BOLD), -0.3F, pose, buffers);
 		}
 
 		pose.popPose();
+	}
+
+	private static String getCountText(ItemBarrelBlockEntity barrel, ItemStack item)
+	{
+		if (barrel.isCreative())
+		{
+			return "INF";
+		}
+		else if (!Minecraft.getInstance().player.isShiftKeyDown())
+		{
+			return BarrelMath.formatCount(barrel.getCount(), item.getMaxStackSize());
+		}
+		else if (barrel.getTier().hasInfiniteCapacity())
+		{
+			return Integer.toString(barrel.getCount());
+		}
+
+		return barrel.getCount() + " / " + barrel.getCapacity(item);
 	}
 
 	private void renderIcon(ItemBarrelBlockEntity barrel, ItemStack item, PoseStack pose, MultiBufferSource buffers, int light)

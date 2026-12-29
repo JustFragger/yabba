@@ -1,0 +1,17 @@
+{
+	"type": "minecraft:crafting_shapeless",
+	"category": "misc",
+	"group": "yabba:upgrade_obsidian_shell",
+	"ingredients": [
+		{
+			"item": "yabba:upgrade_blank"
+		},
+		{
+			"tag": "c:obsidians"
+		}
+	],
+	"result": {
+		"id": "yabba:upgrade_obsidian_shell",
+		"count": 1
+	}
+}
