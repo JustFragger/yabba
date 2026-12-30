@@ -35,5 +35,14 @@
 	"yabba.yabba_model.crate": "Kiste",
 	"item.yabba.painter": "Fassbemaler",
 	"lang.yabba.skin": "Aussehen: %s",
-	"block.yabba.decorative_block": "Dekorationsblock"
+	"block.yabba.decorative_block": "Dekorationsblock",
+	"item.yabba.wrench": "Fassschlüssel",
+	"barrel_config.locked": "Verschlossen",
+	"yabba_client.general.always_display_data": "Daten immer anzeigen",
+	"yabba_client.general.display_bar": "Balken anzeigen",
+	"barrel_config.hopper.up": "Oben",
+	"barrel_config.hopper.down": "Unten",
+	"barrel_config.hopper.collect": "Sammeln",
+	"barrel_config.redstone.mode": "Modus",
+	"barrel_config.redstone.count": "Anzahl"
 }

@@ -6,11 +6,13 @@ import com.latmod.yabba.core.BarrelMath;
 import com.latmod.yabba.core.Tier;
 import com.latmod.yabba.item.TierUpgradeItem;
 import com.latmod.yabba.item.UpgradeItem;
+import com.mojang.logging.LogUtils;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.core.component.DataComponentMap;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.ListTag;
+import net.minecraft.nbt.NbtOps;
 import net.minecraft.nbt.Tag;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.entity.player.Inventory;
@@ -23,6 +25,7 @@ import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.state.BlockState;
 import net.neoforged.neoforge.items.IItemHandler;
 import net.neoforged.neoforge.items.ItemHandlerHelper;
+import org.slf4j.Logger;
 
 import javax.annotation.Nullable;
 import java.util.ArrayList;
@@ -38,13 +41,15 @@ public class ItemBarrelBlockEntity extends SkinnedBlockEntity implements IItemHa
 	public static final int INPUT_SLOT = 0;
 	public static final int OUTPUT_SLOT = 1;
 
+	private static final Logger LOGGER = LogUtils.getLogger();
 	private static final int HOPPER_INTERVAL = 9;
 	private static final int SMELT_INTERVAL = 401;
 
-	/** Stack size is always 1, or the stack is empty when nothing is stored. */
+	/** Stack size is always 1. Empty when nothing is stored, but locked barrels keep the item while the count is 0. */
 	private ItemStack storedItem = ItemStack.EMPTY;
 	private int count = 0;
 	private List<ItemStack> upgrades = List.of();
+	private BarrelSettings settings = BarrelSettings.DEFAULT;
 	long lastClick = -1000L;
 	private int hopperTimer = 0;
 	private int smeltTimer = 0;
@@ -68,6 +73,23 @@ public class ItemBarrelBlockEntity extends SkinnedBlockEntity implements IItemHa
 	public int getCapacity(ItemStack stack)
 	{
 		return YabbaConfig.getCapacity(getTier(), stack.getMaxStackSize());
+	}
+
+	public BarrelSettings getSettings()
+	{
+		return settings;
+	}
+
+	public void setSettings(BarrelSettings newSettings)
+	{
+		newSettings = isCreative() ? newSettings.withLocked(false) : newSettings;
+
+		if (!settings.equals(newSettings))
+		{
+			settings = newSettings;
+			setContents(storedItem, count); // Forgets the item if the barrel is empty and no longer locked
+			contentsChanged();
+		}
 	}
 
 	public List<ItemStack> getUpgrades()
@@ -159,15 +181,20 @@ public class ItemBarrelBlockEntity extends SkinnedBlockEntity implements IItemHa
 	{
 		upgrades = List.copyOf(list);
 
-		if (isCreative() && count > 0)
+		if (isCreative())
 		{
-			count = 1; // The real count no longer matters
+			settings = settings.withLocked(false);
+
+			if (!storedItem.isEmpty())
+			{
+				count = 1; // The real count no longer matters
+			}
 		}
 	}
 
 	private void setContents(ItemStack item, int newCount)
 	{
-		if (item.isEmpty() || newCount <= 0)
+		if (item.isEmpty() || newCount <= 0 && !settings.locked())
 		{
 			storedItem = ItemStack.EMPTY;
 			count = 0;
@@ -175,7 +202,7 @@ public class ItemBarrelBlockEntity extends SkinnedBlockEntity implements IItemHa
 		else
 		{
 			storedItem = item.copyWithCount(1);
-			count = Math.min(newCount, BarrelMath.MAX_ITEMS);
+			count = Math.clamp(newCount, 0, BarrelMath.MAX_ITEMS);
 		}
 	}
 
@@ -200,11 +227,11 @@ public class ItemBarrelBlockEntity extends SkinnedBlockEntity implements IItemHa
 	}
 
 	/**
-	 * The redstone upgrade gives a signal while the barrel isn't empty.
+	 * The redstone upgrade gives a signal while the barrel isn't empty, unless the settings say something else.
 	 */
 	int getSignal()
 	{
-		return count > 0 && hasUpgrade(YabbaRegistry.UPGRADE_REDSTONE_OUT) ? 15 : 0;
+		return hasUpgrade(YabbaRegistry.UPGRADE_REDSTONE_OUT) && settings.redstoneMode().matches(getStackInSlot(OUTPUT_SLOT).getCount(), settings.redstoneCount()) ? 15 : 0;
 	}
 
 	private void updateSignal()
@@ -242,10 +269,15 @@ public class ItemBarrelBlockEntity extends SkinnedBlockEntity implements IItemHa
 	{
 		super.saveAdditional(tag, registries);
 
-		if (count > 0)
+		if (!storedItem.isEmpty())
 		{
 			tag.put("Item", storedItem.save(registries));
 			tag.putInt("Count", count);
+		}
+
+		if (!settings.equals(BarrelSettings.DEFAULT))
+		{
+			tag.put("Settings", BarrelSettings.CODEC.encodeStart(NbtOps.INSTANCE, settings).getOrThrow());
 		}
 
 		if (!upgrades.isEmpty())
@@ -265,6 +297,11 @@ public class ItemBarrelBlockEntity extends SkinnedBlockEntity implements IItemHa
 	protected void loadAdditional(CompoundTag tag, HolderLookup.Provider registries)
 	{
 		super.loadAdditional(tag, registries);
+
+		// Before the contents, because only locked barrels remember an item without having any
+		settings = !tag.contains("Settings") ? BarrelSettings.DEFAULT : BarrelSettings.CODEC.parse(NbtOps.INSTANCE, tag.get("Settings"))
+				.resultOrPartial(error -> LOGGER.warn("Reset settings of the barrel at {}: {}", worldPosition, error))
+				.orElse(BarrelSettings.DEFAULT);
 		setContents(ItemStack.parseOptional(registries, tag.getCompound("Item")), tag.getInt("Count"));
 
 		List<ItemStack> list = new ArrayList<>();
@@ -284,6 +321,7 @@ public class ItemBarrelBlockEntity extends SkinnedBlockEntity implements IItemHa
 	protected void applyImplicitComponents(DataComponentInput input)
 	{
 		super.applyImplicitComponents(input);
+		settings = input.getOrDefault(YabbaRegistry.BARREL_SETTINGS, BarrelSettings.DEFAULT);
 		BarrelContents contents = input.get(YabbaRegistry.BARREL_CONTENTS);
 
 		if (contents != null)
@@ -304,9 +342,14 @@ public class ItemBarrelBlockEntity extends SkinnedBlockEntity implements IItemHa
 	{
 		super.collectImplicitComponents(builder);
 
-		if (count > 0)
+		if (!storedItem.isEmpty())
 		{
 			builder.set(YabbaRegistry.BARREL_CONTENTS, new BarrelContents(storedItem, count));
+		}
+
+		if (!settings.equals(BarrelSettings.DEFAULT))
+		{
+			builder.set(YabbaRegistry.BARREL_SETTINGS, settings);
 		}
 
 		if (!upgrades.isEmpty())
@@ -323,6 +366,7 @@ public class ItemBarrelBlockEntity extends SkinnedBlockEntity implements IItemHa
 		tag.remove("Item");
 		tag.remove("Count");
 		tag.remove("Upgrades");
+		tag.remove("Settings");
 		tag.remove("SmeltTimer");
 	}
 

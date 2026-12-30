@@ -15,6 +15,7 @@
 								"minecraft:custom_name",
 								"yabba:barrel_contents",
 								"yabba:barrel_upgrades",
+								"yabba:barrel_settings",
 								"yabba:skin"
 							]
 						},

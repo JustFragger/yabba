@@ -36,5 +36,14 @@
 	"yabba.yabba_model.crate": "Ящик",
 	"item.yabba.painter": "Окрашиватель для бочек",
 	"lang.yabba.skin": "Оболочка: %s",
-	"block.yabba.decorative_block": "Декоративный блок"
+	"block.yabba.decorative_block": "Декоративный блок",
+	"item.yabba.wrench": "Гаечный ключ для бочек",
+	"barrel_config.locked": "Заблокировано",
+	"yabba_client.general.always_display_data": "Всегда отображать данные",
+	"yabba_client.general.display_bar": "Отображать полоску",
+	"barrel_config.hopper.up": "Верх",
+	"barrel_config.hopper.down": "Вниз",
+	"barrel_config.hopper.collect": "Собирать",
+	"barrel_config.redstone.mode": "Режим",
+	"barrel_config.redstone.count": "Количество"
 }

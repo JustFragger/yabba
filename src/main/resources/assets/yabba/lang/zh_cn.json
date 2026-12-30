@@ -35,5 +35,13 @@
 	"yabba.yabba_model.crate": "箱子",
 	"item.yabba.painter": "桶刷",
 	"lang.yabba.skin": "皮肤: %s",
-	"block.yabba.decorative_block": "装饰方块"
+	"block.yabba.decorative_block": "装饰方块",
+	"barrel_config.locked": "锁定",
+	"yabba_client.general.always_display_data": "总是显示数量",
+	"yabba_client.general.display_bar": "容量显示栏",
+	"barrel_config.hopper.up": "上方输入",
+	"barrel_config.hopper.down": "下方输出",
+	"barrel_config.hopper.collect": "允许传输",
+	"barrel_config.redstone.mode": "模式",
+	"barrel_config.redstone.count": "数量"
 }

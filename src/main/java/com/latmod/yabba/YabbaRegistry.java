@@ -1,20 +1,25 @@
 package com.latmod.yabba;
 
 import com.latmod.yabba.block.BarrelContents;
+import com.latmod.yabba.block.BarrelSettings;
 import com.latmod.yabba.block.BarrelShape;
 import com.latmod.yabba.block.BarrelUpgrades;
 import com.latmod.yabba.block.DecorativeBlock;
 import com.latmod.yabba.block.DecorativeBlockEntity;
 import com.latmod.yabba.block.ItemBarrelBlock;
 import com.latmod.yabba.block.ItemBarrelBlockEntity;
+import com.latmod.yabba.client.YabbaClient;
 import com.latmod.yabba.core.Tier;
 import com.latmod.yabba.item.CreativeUpgradeItem;
 import com.latmod.yabba.item.HammerItem;
 import com.latmod.yabba.item.PainterItem;
 import com.latmod.yabba.item.TierUpgradeItem;
 import com.latmod.yabba.item.UpgradeItem;
+import com.latmod.yabba.item.WrenchItem;
+import com.latmod.yabba.net.OpenBarrelSettingsPayload;
 import com.latmod.yabba.net.SelectShapePayload;
 import com.latmod.yabba.net.SelectSkinPayload;
+import com.latmod.yabba.net.SetBarrelSettingsPayload;
 import net.minecraft.core.component.DataComponentType;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.network.chat.Component;
@@ -51,6 +56,7 @@ public final class YabbaRegistry
 
 	public static final DeferredItem<HammerItem> HAMMER = ITEMS.registerItem("hammer", HammerItem::new);
 	public static final DeferredItem<PainterItem> PAINTER = ITEMS.registerItem("painter", PainterItem::new);
+	public static final DeferredItem<WrenchItem> WRENCH = ITEMS.registerItem("wrench", WrenchItem::new);
 
 	public static final DeferredItem<Item> UPGRADE_BLANK = ITEMS.registerSimpleItem("upgrade_blank");
 	public static final DeferredItem<TierUpgradeItem> UPGRADE_IRON_TIER = ITEMS.registerItem("upgrade_iron_tier", p -> new TierUpgradeItem(Tier.IRON, p));
@@ -82,6 +88,12 @@ public final class YabbaRegistry
 	 */
 	public static final DeferredHolder<DataComponentType<?>, DataComponentType<BarrelUpgrades>> BARREL_UPGRADES = COMPONENTS.registerComponentType("barrel_upgrades",
 			builder -> builder.persistent(BarrelUpgrades.CODEC).networkSynchronized(BarrelUpgrades.STREAM_CODEC));
+
+	/**
+	 * The settings of a barrel while it is an item. Absent when nothing was changed.
+	 */
+	public static final DeferredHolder<DataComponentType<?>, DataComponentType<BarrelSettings>> BARREL_SETTINGS = COMPONENTS.registerComponentType("barrel_settings",
+			builder -> builder.persistent(BarrelSettings.CODEC).networkSynchronized(BarrelSettings.STREAM_CODEC));
 
 	/**
 	 * The shape selected on a hammer.
@@ -130,7 +142,9 @@ public final class YabbaRegistry
 	{
 		event.registrar("1")
 				.playToServer(SelectShapePayload.TYPE, SelectShapePayload.STREAM_CODEC, (payload, context) -> payload.handle(context.player()))
-				.playToServer(SelectSkinPayload.TYPE, SelectSkinPayload.STREAM_CODEC, (payload, context) -> payload.handle(context.player()));
+				.playToServer(SelectSkinPayload.TYPE, SelectSkinPayload.STREAM_CODEC, (payload, context) -> payload.handle(context.player()))
+				.playToServer(SetBarrelSettingsPayload.TYPE, SetBarrelSettingsPayload.STREAM_CODEC, (payload, context) -> payload.handle(context.player()))
+				.playToClient(OpenBarrelSettingsPayload.TYPE, OpenBarrelSettingsPayload.STREAM_CODEC, (payload, context) -> YabbaClient.openSettingsScreen(payload.pos()));
 	}
 
 	private static void registerCapabilities(RegisterCapabilitiesEvent event)

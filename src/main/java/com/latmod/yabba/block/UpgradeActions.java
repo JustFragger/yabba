@@ -8,6 +8,7 @@ import net.minecraft.world.item.crafting.RecipeType;
 import net.minecraft.world.item.crafting.SingleRecipeInput;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
+import net.minecraft.world.phys.AABB;
 import net.neoforged.neoforge.capabilities.Capabilities;
 import net.neoforged.neoforge.items.IItemHandler;
 import net.neoforged.neoforge.items.ItemHandlerHelper;
@@ -25,18 +26,45 @@ final class UpgradeActions
 	{
 		BlockPos pos = barrel.getBlockPos();
 		int amount = barrel.getTier().getHopperSpeed();
-		IItemHandler below = level.getCapability(Capabilities.ItemHandler.BLOCK, pos.below(), Direction.UP);
+		BarrelSettings settings = barrel.getSettings();
+		IItemHandler below = settings.hopperDown() ? level.getCapability(Capabilities.ItemHandler.BLOCK, pos.below(), Direction.UP) : null;
 
 		if (below != null)
 		{
 			push(barrel, below, amount);
 		}
 
-		IItemHandler above = level.getCapability(Capabilities.ItemHandler.BLOCK, pos.above(), Direction.DOWN);
+		IItemHandler above = settings.hopperUp() ? level.getCapability(Capabilities.ItemHandler.BLOCK, pos.above(), Direction.DOWN) : null;
 
 		if (above != null)
 		{
 			pull(barrel, above, level, amount);
+		}
+
+		if (settings.hopperCollect())
+		{
+			collect(barrel, level);
+		}
+	}
+
+	/**
+	 * Takes the items lying on top of the barrel. A void upgrade also destroys the ones that don't fit.
+	 */
+	private static void collect(ItemBarrelBlockEntity barrel, Level level)
+	{
+		for (ItemEntity entity : level.getEntitiesOfClass(ItemEntity.class, new AABB(barrel.getBlockPos().above()), ItemEntity::isAlive))
+		{
+			ItemStack stack = entity.getItem();
+			ItemStack rest = barrel.insertItem(ItemBarrelBlockEntity.INPUT_SLOT, stack.copy(), false);
+
+			if (rest.isEmpty())
+			{
+				entity.discard();
+			}
+			else if (rest.getCount() != stack.getCount())
+			{
+				entity.setItem(rest);
+			}
 		}
 	}
 
