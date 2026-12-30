@@ -5,8 +5,8 @@
 		"particle": "minecraft:block/oak_planks"
 	},
 	"children": {
-		"barrel": {
-			"parent": "yabba:block/barrel/barrel",
+		"base": {
+			"parent": "yabba:block/barrel/block_window",
 			"textures": {
 				"skin_n": "minecraft:block/oak_planks",
 				"skin_e": "minecraft:block/oak_planks",
@@ -16,8 +16,8 @@
 				"skin_d": "minecraft:block/oak_planks"
 			}
 		},
-		"band": {
-			"parent": "yabba:block/barrel/barrel_cutout"
+		"front": {
+			"parent": "yabba:block/barrel/block_window_cutout"
 		}
 	}
 }

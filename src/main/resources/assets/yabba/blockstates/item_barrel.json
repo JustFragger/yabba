@@ -1,18 +1,123 @@
 {
 	"variants": {
-		"facing=north": {
-			"model": "yabba:block/item_barrel"
+		"facing=north,shape=barrel": {
+			"model": "yabba:block/item_barrel/barrel"
 		},
-		"facing=east": {
-			"model": "yabba:block/item_barrel",
+		"facing=east,shape=barrel": {
+			"model": "yabba:block/item_barrel/barrel",
 			"y": 90
 		},
-		"facing=south": {
-			"model": "yabba:block/item_barrel",
+		"facing=south,shape=barrel": {
+			"model": "yabba:block/item_barrel/barrel",
 			"y": 180
 		},
-		"facing=west": {
-			"model": "yabba:block/item_barrel",
+		"facing=west,shape=barrel": {
+			"model": "yabba:block/item_barrel/barrel",
+			"y": 270
+		},
+		"facing=north,shape=crate": {
+			"model": "yabba:block/item_barrel/crate"
+		},
+		"facing=east,shape=crate": {
+			"model": "yabba:block/item_barrel/crate",
+			"y": 90
+		},
+		"facing=south,shape=crate": {
+			"model": "yabba:block/item_barrel/crate",
+			"y": 180
+		},
+		"facing=west,shape=crate": {
+			"model": "yabba:block/item_barrel/crate",
+			"y": 270
+		},
+		"facing=north,shape=block_window": {
+			"model": "yabba:block/item_barrel/block_window"
+		},
+		"facing=east,shape=block_window": {
+			"model": "yabba:block/item_barrel/block_window",
+			"y": 90
+		},
+		"facing=south,shape=block_window": {
+			"model": "yabba:block/item_barrel/block_window",
+			"y": 180
+		},
+		"facing=west,shape=block_window": {
+			"model": "yabba:block/item_barrel/block_window",
+			"y": 270
+		},
+		"facing=north,shape=block_borders": {
+			"model": "yabba:block/item_barrel/block_borders"
+		},
+		"facing=east,shape=block_borders": {
+			"model": "yabba:block/item_barrel/block_borders",
+			"y": 90
+		},
+		"facing=south,shape=block_borders": {
+			"model": "yabba:block/item_barrel/block_borders",
+			"y": 180
+		},
+		"facing=west,shape=block_borders": {
+			"model": "yabba:block/item_barrel/block_borders",
+			"y": 270
+		},
+		"facing=north,shape=cover": {
+			"model": "yabba:block/item_barrel/cover"
+		},
+		"facing=east,shape=cover": {
+			"model": "yabba:block/item_barrel/cover",
+			"y": 90
+		},
+		"facing=south,shape=cover": {
+			"model": "yabba:block/item_barrel/cover",
+			"y": 180
+		},
+		"facing=west,shape=cover": {
+			"model": "yabba:block/item_barrel/cover",
+			"y": 270
+		},
+		"facing=north,shape=panel": {
+			"model": "yabba:block/item_barrel/panel"
+		},
+		"facing=east,shape=panel": {
+			"model": "yabba:block/item_barrel/panel",
+			"y": 90
+		},
+		"facing=south,shape=panel": {
+			"model": "yabba:block/item_barrel/panel",
+			"y": 180
+		},
+		"facing=west,shape=panel": {
+			"model": "yabba:block/item_barrel/panel",
+			"y": 270
+		},
+		"facing=north,shape=slab": {
+			"model": "yabba:block/item_barrel/slab"
+		},
+		"facing=east,shape=slab": {
+			"model": "yabba:block/item_barrel/slab",
+			"y": 90
+		},
+		"facing=south,shape=slab": {
+			"model": "yabba:block/item_barrel/slab",
+			"y": 180
+		},
+		"facing=west,shape=slab": {
+			"model": "yabba:block/item_barrel/slab",
+			"y": 270
+		},
+		"facing=north,shape=block": {
+			"model": "yabba:block/item_barrel/block"
+		},
+		"facing=east,shape=block": {
+			"model": "yabba:block/item_barrel/block",
+			"y": 90
+		},
+		"facing=south,shape=block": {
+			"model": "yabba:block/item_barrel/block",
+			"y": 180
+		},
+		"facing=west,shape=block": {
+			"model": "yabba:block/item_barrel/block",
 			"y": 270
 		}
 	}

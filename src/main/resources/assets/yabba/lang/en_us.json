@@ -30,5 +30,17 @@
 	"item.yabba.upgrade_redstone_out": "Redstone Output",
 	"item.yabba.upgrade_hopper": "Hopper",
 	"item.yabba.upgrade_pickup": "Collect Pickups",
-	"item.yabba.upgrade_smelting": "Item Smelting"
+	"item.yabba.upgrade_smelting": "Item Smelting",
+	"item.yabba.hammer": "Barrel Hammer",
+	"lang.yabba.model": "Model: %s",
+	"yabba.yabba_model.barrel": "Barrel",
+	"yabba.yabba_model.cover": "Cover",
+	"yabba.yabba_model.panel": "Panel",
+	"yabba.yabba_model.slab": "Slab",
+	"yabba.yabba_model.block": "Block",
+	"yabba.yabba_model.block_window": "Block with Window",
+	"yabba.yabba_model.block_borders": "Bordered Block with Window",
+	"yabba.yabba_model.crate": "Crate",
+	"item.yabba.hammer.select": "Right-click to select a shape",
+	"item.yabba.hammer.apply": "Right-click a barrel to apply it"
 }

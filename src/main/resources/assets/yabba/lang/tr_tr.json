@@ -22,5 +22,15 @@
 	"yabba.tier.diamond": "Diamond",
 	"item.yabba.upgrade_redstone_out": "Kızıltaş Çıkışı",
 	"item.yabba.upgrade_hopper": "Huni",
-	"item.yabba.upgrade_pickup": "Eşyaları Toplayıcı"
+	"item.yabba.upgrade_pickup": "Eşyaları Toplayıcı",
+	"item.yabba.hammer": "Fıçı Çekici",
+	"lang.yabba.model": "Modeli: %s",
+	"yabba.yabba_model.barrel": "Fıçı",
+	"yabba.yabba_model.cover": "Kaplama",
+	"yabba.yabba_model.panel": "Panel",
+	"yabba.yabba_model.slab": "Basamak",
+	"yabba.yabba_model.block": "Blok",
+	"yabba.yabba_model.block_window": "Pencereli Blok",
+	"yabba.yabba_model.block_borders": "Pencereli ve Kenarlı Blok",
+	"yabba.yabba_model.crate": "Kasa"
 }

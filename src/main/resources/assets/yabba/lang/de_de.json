@@ -22,5 +22,15 @@
 	"yabba.tier.diamond": "Diamant",
 	"item.yabba.upgrade_redstone_out": "Redstone-Output",
 	"item.yabba.upgrade_hopper": "Trichter",
-	"item.yabba.upgrade_pickup": "Pickups aufsammeln"
+	"item.yabba.upgrade_pickup": "Pickups aufsammeln",
+	"item.yabba.hammer": "Fasshammer",
+	"lang.yabba.model": "Modell: %s",
+	"yabba.yabba_model.barrel": "Fass",
+	"yabba.yabba_model.cover": "Cover",
+	"yabba.yabba_model.panel": "Platte",
+	"yabba.yabba_model.slab": "Scheibe",
+	"yabba.yabba_model.block": "Block",
+	"yabba.yabba_model.block_window": "Block mit Fenster",
+	"yabba.yabba_model.block_borders": "Eingerahmter Block mit Fenster",
+	"yabba.yabba_model.crate": "Kiste"
 }

@@ -1,5 +1,6 @@
 package com.latmod.yabba.client;
 
+import com.latmod.yabba.block.BarrelShape;
 import com.latmod.yabba.block.ItemBarrelBlock;
 import com.latmod.yabba.block.ItemBarrelBlockEntity;
 import com.latmod.yabba.core.BarrelMath;
@@ -28,8 +29,9 @@ import net.minecraft.world.phys.HitResult;
  */
 public class ItemBarrelRenderer implements BlockEntityRenderer<ItemBarrelBlockEntity>
 {
-	private static final float ICON_Z = 0.46F; // Between the window and the wood behind it
-	private static final float TEXT_Z = 0.505F; // Just in front of the block
+	private static final float TEXT_OFFSET = 0.005F; // Just in front of the block
+	private static final float ICON_OFFSET = 0.012F; // For shapes without a window
+	private static final float WINDOW_ICON_OFFSET = -0.04F; // Between the window and the wood behind it
 	private static final float ICON_SIZE = 0.4F;
 	private static final float ICON_THICKNESS = 0.02F;
 
@@ -57,12 +59,15 @@ public class ItemBarrelRenderer implements BlockEntityRenderer<ItemBarrelBlockEn
 		pose.translate(0.5F, 0.5F, 0.5F);
 		pose.mulPose(Axis.YP.rotationDegrees(-barrel.getBlockState().getValue(ItemBarrelBlock.FACING).toYRot()));
 
-		renderIcon(barrel, item, pose, buffers, light);
+		BarrelShape shape = barrel.getBlockState().getValue(ItemBarrelBlock.SHAPE);
+		float front = 0.5F - shape.frontDepth;
+
+		renderIcon(barrel, item, front + (shape.recessed ? WINDOW_ICON_OFFSET : ICON_OFFSET), pose, buffers, light);
 
 		if (isLookedAt(barrel))
 		{
-			renderText(Component.literal(getCountText(barrel, item)), 0.425F, pose, buffers);
-			renderText(Component.literal(ChatFormatting.stripFormatting(item.getHoverName().getString())).withStyle(ChatFormatting.BOLD), -0.3F, pose, buffers);
+			renderText(Component.literal(getCountText(barrel, item)), 0.425F, front, pose, buffers);
+			renderText(Component.literal(ChatFormatting.stripFormatting(item.getHoverName().getString())).withStyle(ChatFormatting.BOLD), -0.3F, front, pose, buffers);
 		}
 
 		pose.popPose();
@@ -86,12 +91,12 @@ public class ItemBarrelRenderer implements BlockEntityRenderer<ItemBarrelBlockEn
 		return barrel.getCount() + " / " + barrel.getCapacity(item);
 	}
 
-	private void renderIcon(ItemBarrelBlockEntity barrel, ItemStack item, PoseStack pose, MultiBufferSource buffers, int light)
+	private void renderIcon(ItemBarrelBlockEntity barrel, ItemStack item, float z, PoseStack pose, MultiBufferSource buffers, int light)
 	{
 		BakedModel model = itemRenderer.getModel(item, barrel.getLevel(), null, 0);
 
 		pose.pushPose();
-		pose.translate(0F, 0F, ICON_Z);
+		pose.translate(0F, 0F, z);
 
 		// Only flatten the shape. PoseStack.scale() would flatten the normals too, which removes the shading of blocks.
 		pose.last().pose().scale(ICON_SIZE, ICON_SIZE, ICON_THICKNESS);
@@ -103,13 +108,13 @@ public class ItemBarrelRenderer implements BlockEntityRenderer<ItemBarrelBlockEn
 		pose.popPose();
 	}
 
-	private void renderText(Component text, float y, PoseStack pose, MultiBufferSource buffers)
+	private void renderText(Component text, float y, float front, PoseStack pose, MultiBufferSource buffers)
 	{
 		int width = font.width(text);
 		float scale = 1F / Math.max(width + 10, 64);
 
 		pose.pushPose();
-		pose.translate(0F, y, TEXT_Z);
+		pose.translate(0F, y, front + TEXT_OFFSET);
 		pose.scale(scale, -scale, scale);
 		font.drawInBatch(text, -width / 2F, 0F, 0xFFFFFFFF, false, pose.last().pose(), buffers, Font.DisplayMode.NORMAL, 0, LightTexture.FULL_BRIGHT);
 		pose.popPose();

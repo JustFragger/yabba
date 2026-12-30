@@ -23,5 +23,15 @@
 	"yabba.tier.star": "Звезда",
 	"item.yabba.upgrade_redstone_out": "Выход красного камня",
 	"item.yabba.upgrade_hopper": "Воронка",
-	"item.yabba.upgrade_pickup": "Сборщик поднятого"
+	"item.yabba.upgrade_pickup": "Сборщик поднятого",
+	"item.yabba.hammer": "Молот для бочек",
+	"lang.yabba.model": "Модель: %s",
+	"yabba.yabba_model.barrel": "Бочка",
+	"yabba.yabba_model.cover": "Крышка",
+	"yabba.yabba_model.panel": "Панель",
+	"yabba.yabba_model.slab": "Плита",
+	"yabba.yabba_model.block": "Блок",
+	"yabba.yabba_model.block_window": "Блок с окном",
+	"yabba.yabba_model.block_borders": "Обрамленный блок с окном",
+	"yabba.yabba_model.crate": "Ящик"
 }

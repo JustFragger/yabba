@@ -22,5 +22,15 @@
 	"yabba.tier.diamond": "钻石",
 	"item.yabba.upgrade_redstone_out": "红石信号升级",
 	"item.yabba.upgrade_hopper": "漏斗升级",
-	"item.yabba.upgrade_pickup": "收集物品升级"
+	"item.yabba.upgrade_pickup": "收集物品升级",
+	"item.yabba.hammer": "桶锤",
+	"lang.yabba.model": "模型: %s",
+	"yabba.yabba_model.barrel": "桶",
+	"yabba.yabba_model.cover": "平面",
+	"yabba.yabba_model.panel": "面板",
+	"yabba.yabba_model.slab": "半砖",
+	"yabba.yabba_model.block": "方块",
+	"yabba.yabba_model.block_window": "带窗方块",
+	"yabba.yabba_model.block_borders": "带窗有边框方块",
+	"yabba.yabba_model.crate": "箱子"
 }

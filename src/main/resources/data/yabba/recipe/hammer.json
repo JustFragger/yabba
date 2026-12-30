@@ -1,0 +1,25 @@
+{
+	"type": "minecraft:crafting_shaped",
+	"category": "equipment",
+	"group": "yabba:hammer",
+	"pattern": [
+		"WUW",
+		" I ",
+		" I "
+	],
+	"key": {
+		"U": {
+			"item": "yabba:upgrade_blank"
+		},
+		"I": {
+			"tag": "c:ingots/iron"
+		},
+		"W": {
+			"tag": "minecraft:wool"
+		}
+	},
+	"result": {
+		"id": "yabba:hammer",
+		"count": 1
+	}
+}

@@ -16,6 +16,25 @@
 								"yabba:barrel_contents",
 								"yabba:barrel_upgrades"
 							]
+						},
+						{
+							"function": "minecraft:copy_state",
+							"block": "yabba:item_barrel",
+							"properties": [
+								"shape"
+							],
+							"conditions": [
+								{
+									"condition": "minecraft:inverted",
+									"term": {
+										"condition": "minecraft:block_state_property",
+										"block": "yabba:item_barrel",
+										"properties": {
+											"shape": "barrel"
+										}
+									}
+								}
+							]
 						}
 					]
 				}
