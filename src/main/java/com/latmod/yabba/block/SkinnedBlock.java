@@ -1,18 +1,13 @@
 package com.latmod.yabba.block;
 
-import com.latmod.yabba.item.HammerItem;
-import com.latmod.yabba.item.PainterItem;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
-import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.TooltipFlag;
 import net.minecraft.world.item.context.BlockPlaceContext;
 import net.minecraft.world.level.BlockGetter;
-import net.minecraft.world.level.Level;
-import net.minecraft.world.level.LevelReader;
 import net.minecraft.world.level.block.BaseEntityBlock;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.HorizontalDirectionalBlock;
@@ -26,12 +21,13 @@ import net.minecraft.world.level.block.state.properties.EnumProperty;
 import net.minecraft.world.phys.shapes.CollisionContext;
 import net.minecraft.world.phys.shapes.VoxelShape;
 
+import javax.annotation.Nullable;
 import java.util.EnumMap;
 import java.util.List;
 import java.util.Map;
 
 /**
- * A block that can be changed with the hammer and painter.
+ * A block whose shape and skin can be changed.
  *
  * @author LatvianModder
  */
@@ -65,7 +61,7 @@ public abstract class SkinnedBlock extends BaseEntityBlock
 	}
 
 	@Override
-	protected VoxelShape getShape(BlockState state, BlockGetter level, BlockPos pos, CollisionContext context)
+	public VoxelShape getShape(BlockState state, BlockGetter level, BlockPos pos, CollisionContext context)
 	{
 		return VOXEL_SHAPES.get(state.getValue(SHAPE)).get(state.getValue(FACING));
 	}
@@ -77,25 +73,25 @@ public abstract class SkinnedBlock extends BaseEntityBlock
 	}
 
 	@Override
-	protected BlockState rotate(BlockState state, Rotation rotation)
+	public BlockState rotate(BlockState state, Rotation rotation)
 	{
 		return state.setValue(FACING, rotation.rotate(state.getValue(FACING)));
 	}
 
 	@Override
-	protected BlockState mirror(BlockState state, Mirror mirror)
+	public BlockState mirror(BlockState state, Mirror mirror)
 	{
 		return state.rotate(mirror.getRotation(state.getValue(FACING)));
 	}
 
 	@Override
-	protected RenderShape getRenderShape(BlockState state)
+	public RenderShape getRenderShape(BlockState state)
 	{
 		return RenderShape.MODEL;
 	}
 
 	@Override
-	public ItemStack getCloneItemStack(LevelReader level, BlockPos pos, BlockState state)
+	public ItemStack getCloneItemStack(BlockGetter level, BlockPos pos, BlockState state)
 	{
 		ItemStack stack = super.getCloneItemStack(level, pos, state);
 		state.getValue(SHAPE).applyToItem(stack);
@@ -138,35 +134,8 @@ public abstract class SkinnedBlock extends BaseEntityBlock
 		return true;
 	}
 
-	/**
-	 * @return true if the stack is a hammer or painter, which was then used on the block
-	 */
-	protected static boolean useTool(ItemStack stack, BlockState state, Level level, BlockPos pos)
-	{
-		if (stack.getItem() instanceof HammerItem)
-		{
-			if (!level.isClientSide)
-			{
-				level.setBlockAndUpdate(pos, state.setValue(SHAPE, HammerItem.getShape(stack)));
-			}
-
-			return true;
-		}
-		else if (stack.getItem() instanceof PainterItem)
-		{
-			if (!level.isClientSide && level.getBlockEntity(pos) instanceof SkinnedBlockEntity entity)
-			{
-				entity.setSkin(BarrelSkin.ofItem(stack));
-			}
-
-			return true;
-		}
-
-		return false;
-	}
-
 	@Override
-	public void appendHoverText(ItemStack stack, Item.TooltipContext context, List<Component> tooltip, TooltipFlag flag)
+	public void appendHoverText(ItemStack stack, @Nullable BlockGetter level, List<Component> tooltip, TooltipFlag flag)
 	{
 		BarrelShape shape = BarrelShape.ofItem(stack);
 		ResourceLocation skin = BarrelSkin.ofItem(stack);

@@ -5,8 +5,6 @@ import com.latmod.yabba.core.RedstoneMode;
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.DataResult;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
-import net.minecraft.network.FriendlyByteBuf;
-import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.util.Mth;
 
 /**
@@ -36,28 +34,9 @@ public record BarrelSettings(boolean locked, boolean alwaysDisplay, boolean disp
 			Codec.intRange(0, BarrelMath.MAX_ITEMS).optionalFieldOf("redstone_count", DEFAULT.redstoneCount).forGetter(BarrelSettings::redstoneCount)
 	).apply(instance, BarrelSettings::new));
 
-	public static final StreamCodec<FriendlyByteBuf, BarrelSettings> STREAM_CODEC = StreamCodec.of(BarrelSettings::write, BarrelSettings::read);
-
 	public BarrelSettings
 	{
 		redstoneCount = Mth.clamp(redstoneCount, 0, BarrelMath.MAX_ITEMS);
-	}
-
-	private static void write(FriendlyByteBuf buf, BarrelSettings settings)
-	{
-		buf.writeBoolean(settings.locked);
-		buf.writeBoolean(settings.alwaysDisplay);
-		buf.writeBoolean(settings.displayBar);
-		buf.writeBoolean(settings.hopperUp);
-		buf.writeBoolean(settings.hopperDown);
-		buf.writeBoolean(settings.hopperCollect);
-		buf.writeEnum(settings.redstoneMode);
-		buf.writeVarInt(settings.redstoneCount);
-	}
-
-	private static BarrelSettings read(FriendlyByteBuf buf)
-	{
-		return new BarrelSettings(buf.readBoolean(), buf.readBoolean(), buf.readBoolean(), buf.readBoolean(), buf.readBoolean(), buf.readBoolean(), buf.readEnum(RedstoneMode.class), buf.readVarInt());
 	}
 
 	public BarrelSettings withLocked(boolean value)

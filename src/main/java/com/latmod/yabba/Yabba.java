@@ -1,10 +1,14 @@
 package com.latmod.yabba;
 
-import net.neoforged.bus.api.IEventBus;
-import net.neoforged.fml.ModContainer;
-import net.neoforged.fml.common.Mod;
-import net.neoforged.fml.config.ModConfig;
-import net.neoforged.neoforge.common.NeoForge;
+import com.latmod.yabba.client.YabbaClient;
+import net.minecraftforge.api.distmarker.Dist;
+import net.minecraftforge.common.MinecraftForge;
+import net.minecraftforge.eventbus.api.IEventBus;
+import net.minecraftforge.fml.ModLoadingContext;
+import net.minecraftforge.fml.common.Mod;
+import net.minecraftforge.fml.config.ModConfig;
+import net.minecraftforge.fml.javafmlmod.FMLJavaModLoadingContext;
+import net.minecraftforge.fml.loading.FMLEnvironment;
 
 /**
  * @author LatvianModder
@@ -14,10 +18,19 @@ public class Yabba
 {
 	public static final String MOD_ID = "yabba";
 
-	public Yabba(IEventBus modBus, ModContainer container)
+	// Forge 47.1 to 47.3 can't pass the context to the constructor yet
+	@SuppressWarnings("removal")
+	public Yabba()
 	{
+		IEventBus modBus = FMLJavaModLoadingContext.get().getModEventBus();
+		ModLoadingContext context = ModLoadingContext.get();
 		YabbaRegistry.register(modBus);
-		NeoForge.EVENT_BUS.addListener(PickupHandler::onItemPickup);
-		container.registerConfig(ModConfig.Type.SERVER, YabbaConfig.SPEC);
+		MinecraftForge.EVENT_BUS.addListener(PickupHandler::onItemPickup);
+		context.registerConfig(ModConfig.Type.SERVER, YabbaConfig.SPEC);
+
+		if (FMLEnvironment.dist == Dist.CLIENT)
+		{
+			YabbaClient.init(modBus, context);
+		}
 	}
 }

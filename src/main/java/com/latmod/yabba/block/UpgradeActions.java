@@ -2,16 +2,19 @@ package com.latmod.yabba.block;
 
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
+import net.minecraft.world.SimpleContainer;
 import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.crafting.RecipeType;
-import net.minecraft.world.item.crafting.SingleRecipeInput;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.phys.AABB;
-import net.neoforged.neoforge.capabilities.Capabilities;
-import net.neoforged.neoforge.items.IItemHandler;
-import net.neoforged.neoforge.items.ItemHandlerHelper;
+import net.minecraftforge.common.capabilities.ForgeCapabilities;
+import net.minecraftforge.items.IItemHandler;
+import net.minecraftforge.items.ItemHandlerHelper;
+
+import javax.annotation.Nullable;
 
 /**
  * What the hopper and smelting upgrades do each time their timer runs out.
@@ -27,14 +30,14 @@ final class UpgradeActions
 		BlockPos pos = barrel.getBlockPos();
 		int amount = barrel.getTier().getHopperSpeed();
 		BarrelSettings settings = barrel.getSettings();
-		IItemHandler below = settings.hopperDown() ? level.getCapability(Capabilities.ItemHandler.BLOCK, pos.below(), Direction.UP) : null;
+		IItemHandler below = settings.hopperDown() ? getItemHandler(level, pos.below(), Direction.UP) : null;
 
 		if (below != null)
 		{
 			push(barrel, below, amount);
 		}
 
-		IItemHandler above = settings.hopperUp() ? level.getCapability(Capabilities.ItemHandler.BLOCK, pos.above(), Direction.DOWN) : null;
+		IItemHandler above = settings.hopperUp() ? getItemHandler(level, pos.above(), Direction.DOWN) : null;
 
 		if (above != null)
 		{
@@ -45,6 +48,13 @@ final class UpgradeActions
 		{
 			collect(barrel, level);
 		}
+	}
+
+	@Nullable
+	private static IItemHandler getItemHandler(Level level, BlockPos pos, Direction side)
+	{
+		BlockEntity entity = level.getBlockEntity(pos);
+		return entity == null ? null : entity.getCapability(ForgeCapabilities.ITEM_HANDLER, side).orElse(null);
 	}
 
 	/**
@@ -128,9 +138,9 @@ final class UpgradeActions
 			return;
 		}
 
-		SingleRecipeInput recipeInput = new SingleRecipeInput(input);
-		ItemStack result = level.getRecipeManager().getRecipeFor(RecipeType.SMELTING, recipeInput, level)
-				.map(recipe -> recipe.value().assemble(recipeInput, level.registryAccess()))
+		SimpleContainer container = new SimpleContainer(input);
+		ItemStack result = level.getRecipeManager().getRecipeFor(RecipeType.SMELTING, container, level)
+				.map(recipe -> recipe.assemble(container, level.registryAccess()))
 				.orElse(ItemStack.EMPTY);
 
 		if (result.isEmpty())

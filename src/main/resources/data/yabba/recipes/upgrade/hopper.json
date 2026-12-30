@@ -1,0 +1,17 @@
+{
+	"type": "minecraft:crafting_shapeless",
+	"category": "misc",
+	"group": "yabba:upgrade_hopper",
+	"ingredients": [
+		{
+			"item": "yabba:upgrade_blank"
+		},
+		{
+			"item": "minecraft:hopper"
+		}
+	],
+	"result": {
+		"item": "yabba:upgrade_hopper",
+		"count": 1
+	}
+}

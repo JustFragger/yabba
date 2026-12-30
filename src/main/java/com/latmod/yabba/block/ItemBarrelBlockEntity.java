@@ -8,13 +8,11 @@ import com.latmod.yabba.item.TierUpgradeItem;
 import com.latmod.yabba.item.UpgradeItem;
 import com.mojang.logging.LogUtils;
 import net.minecraft.core.BlockPos;
-import net.minecraft.core.HolderLookup;
-import net.minecraft.core.component.DataComponentMap;
+import net.minecraft.core.Direction;
 import net.minecraft.nbt.CompoundTag;
-import net.minecraft.nbt.ListTag;
 import net.minecraft.nbt.NbtOps;
-import net.minecraft.nbt.Tag;
 import net.minecraft.network.chat.Component;
+import net.minecraft.util.Mth;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.Item;
@@ -23,8 +21,11 @@ import net.minecraft.world.level.ItemLike;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.state.BlockState;
-import net.neoforged.neoforge.items.IItemHandler;
-import net.neoforged.neoforge.items.ItemHandlerHelper;
+import net.minecraftforge.common.capabilities.Capability;
+import net.minecraftforge.common.capabilities.ForgeCapabilities;
+import net.minecraftforge.common.util.LazyOptional;
+import net.minecraftforge.items.IItemHandler;
+import net.minecraftforge.items.ItemHandlerHelper;
 import org.slf4j.Logger;
 
 import javax.annotation.Nullable;
@@ -54,10 +55,31 @@ public class ItemBarrelBlockEntity extends SkinnedBlockEntity implements IItemHa
 	private int hopperTimer = 0;
 	private int smeltTimer = 0;
 	private int lastSignal = 0;
+	private LazyOptional<IItemHandler> itemHandler = LazyOptional.of(() -> this);
 
 	public ItemBarrelBlockEntity(BlockPos pos, BlockState state)
 	{
 		super(YabbaRegistry.ITEM_BARREL_ENTITY.get(), pos, state);
+	}
+
+	@Override
+	public <T> LazyOptional<T> getCapability(Capability<T> capability, @Nullable Direction side)
+	{
+		return capability == ForgeCapabilities.ITEM_HANDLER ? itemHandler.cast() : super.getCapability(capability, side);
+	}
+
+	@Override
+	public void invalidateCaps()
+	{
+		super.invalidateCaps();
+		itemHandler.invalidate();
+	}
+
+	@Override
+	public void reviveCaps()
+	{
+		super.reviveCaps();
+		itemHandler = LazyOptional.of(() -> this);
 	}
 
 	public ItemStack getStoredItem()
@@ -169,7 +191,12 @@ public class ItemBarrelBlockEntity extends SkinnedBlockEntity implements IItemHa
 			List<ItemStack> list = new ArrayList<>(upgrades);
 			list.add(stack.copyWithCount(1));
 			setUpgrades(list);
-			stack.consume(1, player);
+			
+			if (!player.getAbilities().instabuild)
+			{
+				stack.shrink(1);
+			}
+
 			contentsChanged();
 			updateRedstoneConnection();
 		}
@@ -202,7 +229,7 @@ public class ItemBarrelBlockEntity extends SkinnedBlockEntity implements IItemHa
 		else
 		{
 			storedItem = item.copyWithCount(1);
-			count = Math.clamp(newCount, 0, BarrelMath.MAX_ITEMS);
+			count = Mth.clamp(newCount, 0, BarrelMath.MAX_ITEMS);
 		}
 	}
 
@@ -213,13 +240,13 @@ public class ItemBarrelBlockEntity extends SkinnedBlockEntity implements IItemHa
 			return;
 		}
 
-		if (barrel.hasUpgrade(YabbaRegistry.UPGRADE_HOPPER) && ++barrel.hopperTimer >= HOPPER_INTERVAL)
+		if (barrel.hasUpgrade(YabbaRegistry.UPGRADE_HOPPER.get()) && ++barrel.hopperTimer >= HOPPER_INTERVAL)
 		{
 			barrel.hopperTimer = 0;
 			UpgradeActions.moveItems(barrel, level);
 		}
 
-		if (barrel.hasUpgrade(YabbaRegistry.UPGRADE_SMELTING) && ++barrel.smeltTimer >= SMELT_INTERVAL)
+		if (barrel.hasUpgrade(YabbaRegistry.UPGRADE_SMELTING.get()) && ++barrel.smeltTimer >= SMELT_INTERVAL)
 		{
 			barrel.smeltTimer = 0;
 			UpgradeActions.smelt(barrel, level);
@@ -231,7 +258,7 @@ public class ItemBarrelBlockEntity extends SkinnedBlockEntity implements IItemHa
 	 */
 	int getSignal()
 	{
-		return hasUpgrade(YabbaRegistry.UPGRADE_REDSTONE_OUT) && settings.redstoneMode().matches(getStackInSlot(OUTPUT_SLOT).getCount(), settings.redstoneCount()) ? 15 : 0;
+		return hasUpgrade(YabbaRegistry.UPGRADE_REDSTONE_OUT.get()) && settings.redstoneMode().matches(getStackInSlot(OUTPUT_SLOT).getCount(), settings.redstoneCount()) ? 15 : 0;
 	}
 
 	private void updateSignal()
@@ -246,12 +273,14 @@ public class ItemBarrelBlockEntity extends SkinnedBlockEntity implements IItemHa
 	}
 
 	/**
-	 * Lets redstone wire connect or disconnect after the upgrades changed.
+	 * Lets redstone wire connect or disconnect after the upgrades changed or the barrel was placed.
+	 * Always tells the neighbors, because the signal of a placed barrel is loaded before they can see it.
 	 */
 	void updateRedstoneConnection()
 	{
 		getBlockState().updateNeighbourShapes(level, worldPosition, Block.UPDATE_ALL);
-		updateSignal();
+		lastSignal = getSignal();
+		level.updateNeighborsAt(worldPosition, getBlockState().getBlock());
 	}
 
 	private void contentsChanged()
@@ -265,26 +294,23 @@ public class ItemBarrelBlockEntity extends SkinnedBlockEntity implements IItemHa
 	}
 
 	@Override
-	protected void saveAdditional(CompoundTag tag, HolderLookup.Provider registries)
+	protected void saveAdditional(CompoundTag tag)
 	{
-		super.saveAdditional(tag, registries);
+		super.saveAdditional(tag);
 
 		if (!storedItem.isEmpty())
 		{
-			tag.put("Item", storedItem.save(registries));
-			tag.putInt("Count", count);
+			new BarrelContents(storedItem, count).save(tag);
 		}
 
 		if (!settings.equals(BarrelSettings.DEFAULT))
 		{
-			tag.put("Settings", BarrelSettings.CODEC.encodeStart(NbtOps.INSTANCE, settings).getOrThrow());
+			tag.put("Settings", BarrelSettings.CODEC.encodeStart(NbtOps.INSTANCE, settings).getOrThrow(false, LOGGER::error));
 		}
 
 		if (!upgrades.isEmpty())
 		{
-			ListTag list = new ListTag();
-			upgrades.forEach(stack -> list.add(stack.save(registries)));
-			tag.put("Upgrades", list);
+			new BarrelUpgrades(upgrades).save(tag);
 		}
 
 		if (smeltTimer > 0)
@@ -294,80 +320,18 @@ public class ItemBarrelBlockEntity extends SkinnedBlockEntity implements IItemHa
 	}
 
 	@Override
-	protected void loadAdditional(CompoundTag tag, HolderLookup.Provider registries)
+	public void load(CompoundTag tag)
 	{
-		super.loadAdditional(tag, registries);
+		super.load(tag);
 
 		// Before the contents, because only locked barrels remember an item without having any
 		settings = !tag.contains("Settings") ? BarrelSettings.DEFAULT : BarrelSettings.CODEC.parse(NbtOps.INSTANCE, tag.get("Settings"))
 				.resultOrPartial(error -> LOGGER.warn("Reset settings of the barrel at {}: {}", worldPosition, error))
 				.orElse(BarrelSettings.DEFAULT);
-		setContents(ItemStack.parseOptional(registries, tag.getCompound("Item")), tag.getInt("Count"));
-
-		List<ItemStack> list = new ArrayList<>();
-
-		for (Tag upgrade : tag.getList("Upgrades", Tag.TAG_COMPOUND))
-		{
-			// Skips upgrades that no longer exist
-			ItemStack.parse(registries, upgrade).ifPresent(list::add);
-		}
-
-		setUpgrades(list);
+		setContents(ItemStack.of(tag.getCompound(BarrelContents.ITEM_KEY)), tag.getInt(BarrelContents.COUNT_KEY));
+		setUpgrades(BarrelUpgrades.load(tag).stacks());
 		smeltTimer = tag.getInt("SmeltTimer");
 		lastSignal = getSignal();
-	}
-
-	@Override
-	protected void applyImplicitComponents(DataComponentInput input)
-	{
-		super.applyImplicitComponents(input);
-		settings = input.getOrDefault(YabbaRegistry.BARREL_SETTINGS, BarrelSettings.DEFAULT);
-		BarrelContents contents = input.get(YabbaRegistry.BARREL_CONTENTS);
-
-		if (contents != null)
-		{
-			setContents(contents.item(), contents.count());
-		}
-
-		BarrelUpgrades barrelUpgrades = input.get(YabbaRegistry.BARREL_UPGRADES);
-
-		if (barrelUpgrades != null)
-		{
-			setUpgrades(barrelUpgrades.stacks());
-		}
-	}
-
-	@Override
-	protected void collectImplicitComponents(DataComponentMap.Builder builder)
-	{
-		super.collectImplicitComponents(builder);
-
-		if (!storedItem.isEmpty())
-		{
-			builder.set(YabbaRegistry.BARREL_CONTENTS, new BarrelContents(storedItem, count));
-		}
-
-		if (!settings.equals(BarrelSettings.DEFAULT))
-		{
-			builder.set(YabbaRegistry.BARREL_SETTINGS, settings);
-		}
-
-		if (!upgrades.isEmpty())
-		{
-			builder.set(YabbaRegistry.BARREL_UPGRADES, new BarrelUpgrades(upgrades));
-		}
-	}
-
-	@Override
-	@SuppressWarnings("deprecation")
-	public void removeComponentsFromTag(CompoundTag tag)
-	{
-		super.removeComponentsFromTag(tag);
-		tag.remove("Item");
-		tag.remove("Count");
-		tag.remove("Upgrades");
-		tag.remove("Settings");
-		tag.remove("SmeltTimer");
 	}
 
 	@Override
@@ -396,13 +360,12 @@ public class ItemBarrelBlockEntity extends SkinnedBlockEntity implements IItemHa
 	@Override
 	public boolean isItemValid(int slot, ItemStack stack)
 	{
-		// Filled barrels and Antibarrels are rejected because nesting them would let the saved data grow without limit
+		// Filled barrels are rejected because nesting them would let the saved data grow without limit
 		return slot == INPUT_SLOT
 				&& !stack.isEmpty()
-				&& !stack.has(YabbaRegistry.BARREL_CONTENTS)
-				&& !stack.has(YabbaRegistry.ANTIBARREL_CONTENTS)
+				&& !BarrelContents.isIn(stack)
 				&& !YabbaConfig.isInputBlacklisted(stack)
-				&& (storedItem.isEmpty() || ItemStack.isSameItemSameComponents(storedItem, stack));
+				&& (storedItem.isEmpty() || ItemStack.isSameItemSameTags(storedItem, stack));
 	}
 
 	/**
@@ -445,7 +408,7 @@ public class ItemBarrelBlockEntity extends SkinnedBlockEntity implements IItemHa
 			contentsChanged();
 		}
 
-		if (hasUpgrade(YabbaRegistry.UPGRADE_VOID))
+		if (hasUpgrade(YabbaRegistry.UPGRADE_VOID.get()))
 		{
 			return ItemStack.EMPTY;
 		}

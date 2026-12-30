@@ -1,0 +1,22 @@
+{
+	"type": "minecraft:crafting_shaped",
+	"category": "misc",
+	"group": "yabba:upgrade_tier",
+	"pattern": [
+		" E ",
+		"EUE",
+		" E "
+	],
+	"key": {
+		"U": {
+			"item": "yabba:upgrade_blank"
+		},
+		"E": {
+			"tag": "forge:gems/emerald"
+		}
+	},
+	"result": {
+		"item": "yabba:upgrade_star_tier",
+		"count": 1
+	}
+}

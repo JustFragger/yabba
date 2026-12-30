@@ -1,0 +1,17 @@
+{
+	"type": "minecraft:crafting_shapeless",
+	"category": "misc",
+	"group": "yabba:barrel",
+	"ingredients": [
+		{
+			"item": "yabba:upgrade_blank"
+		},
+		{
+			"tag": "forge:chests/wooden"
+		}
+	],
+	"result": {
+		"item": "yabba:item_barrel",
+		"count": 1
+	}
+}

@@ -1,11 +1,12 @@
 package com.latmod.yabba.block;
 
 import com.latmod.yabba.Yabba;
-import com.latmod.yabba.YabbaRegistry;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
+import net.minecraft.world.item.BlockItem;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.level.EmptyBlockGetter;
@@ -15,6 +16,7 @@ import net.minecraft.world.level.block.InfestedBlock;
 import net.minecraft.world.level.block.RenderShape;
 import net.minecraft.world.level.block.state.BlockState;
 
+import javax.annotation.Nullable;
 import java.util.List;
 
 /**
@@ -24,6 +26,8 @@ import java.util.List;
 public final class BarrelSkin
 {
 	public static final ResourceLocation DEFAULT = BuiltInRegistries.BLOCK.getKey(Blocks.OAK_PLANKS);
+
+	static final String KEY = "Skin";
 
 	private BarrelSkin()
 	{
@@ -63,7 +67,13 @@ public final class BarrelSkin
 
 	public static ResourceLocation ofItem(ItemStack stack)
 	{
-		return stack.getOrDefault(YabbaRegistry.SKIN, DEFAULT);
+		return load(BlockItem.getBlockEntityData(stack));
+	}
+
+	static ResourceLocation load(@Nullable CompoundTag tag)
+	{
+		ResourceLocation skin = tag != null && tag.contains(KEY) ? ResourceLocation.tryParse(tag.getString(KEY)) : null;
+		return skin == null ? DEFAULT : skin;
 	}
 
 	/**
@@ -73,7 +83,7 @@ public final class BarrelSkin
 	{
 		if (!skin.equals(DEFAULT))
 		{
-			stack.set(YabbaRegistry.SKIN, skin);
+			stack.getOrCreateTagElement(BlockItem.BLOCK_ENTITY_TAG).putString(KEY, skin.toString());
 		}
 	}
 }

@@ -16,7 +16,6 @@ import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.item.context.BlockPlaceContext;
-import net.minecraft.world.level.GameType;
 import net.minecraft.world.level.ItemLike;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.ChestBlock;
@@ -27,12 +26,14 @@ import net.minecraft.world.level.block.state.properties.RedstoneSide;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.Vec3;
-import net.neoforged.neoforge.gametest.GameTestHolder;
-import net.neoforged.neoforge.gametest.PrefixGameTestTemplate;
+import net.minecraftforge.gametest.GameTestHolder;
+import net.minecraftforge.gametest.PrefixGameTestTemplate;
 
 import java.util.Arrays;
 import java.util.List;
 import java.util.UUID;
+
+import static com.latmod.yabba.test.TestUtil.assertValueEqual;
 
 @GameTestHolder(Yabba.MOD_ID)
 @PrefixGameTestTemplate(false)
@@ -44,14 +45,14 @@ public class AutomationTests
 	private static ItemBarrelBlockEntity placeBarrel(GameTestHelper helper, ItemLike... upgrades)
 	{
 		helper.setBlock(POS, YabbaRegistry.ITEM_BARREL.get());
-		ItemBarrelBlockEntity barrel = helper.getBlockEntity(POS);
-		Player player = helper.makeMockPlayer(GameType.SURVIVAL);
+		ItemBarrelBlockEntity barrel = (ItemBarrelBlockEntity) helper.getBlockEntity(POS);
+		Player player = helper.makeMockSurvivalPlayer();
 
 		for (ItemLike upgrade : upgrades)
 		{
 			player.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(upgrade));
 			BlockPos pos = helper.absolutePos(POS);
-			helper.getBlockState(POS).useItemOn(player.getMainHandItem(), helper.getLevel(), player, InteractionHand.MAIN_HAND, new BlockHitResult(Vec3.atCenterOf(pos), Direction.UP, pos, false));
+			helper.getBlockState(POS).use(helper.getLevel(), player, InteractionHand.MAIN_HAND, new BlockHitResult(Vec3.atCenterOf(pos), Direction.UP, pos, false));
 			helper.assertTrue(player.getMainHandItem().isEmpty(), upgrade.asItem() + " was not installed");
 		}
 
@@ -66,7 +67,7 @@ public class AutomationTests
 	private static ChestBlockEntity placeChest(GameTestHelper helper, BlockPos pos)
 	{
 		helper.setBlock(pos, Blocks.CHEST);
-		return helper.getBlockEntity(pos);
+		return (ChestBlockEntity) helper.getBlockEntity(pos);
 	}
 
 	private static int total(Item item, ChestBlockEntity above, ItemBarrelBlockEntity barrel, ChestBlockEntity below)
@@ -78,20 +79,20 @@ public class AutomationTests
 	public static void hopperUpgradeMovesItems(GameTestHelper helper)
 	{
 		ChestBlockEntity below = placeChest(helper, POS.below());
-		ItemBarrelBlockEntity barrel = placeBarrel(helper, YabbaRegistry.UPGRADE_IRON_TIER, YabbaRegistry.UPGRADE_HOPPER);
+		ItemBarrelBlockEntity barrel = placeBarrel(helper, YabbaRegistry.UPGRADE_IRON_TIER.get(), YabbaRegistry.UPGRADE_HOPPER.get());
 		ChestBlockEntity above = placeChest(helper, POS.above());
 		above.setItem(3, new ItemStack(Items.COBBLESTONE, 20));
 		above.setItem(5, new ItemStack(Items.DIRT, 7));
 
 		// The barrel takes the dirt once all cobblestone went through, so each item is counted on its own
 		helper.onEachTick(() -> {
-			helper.assertValueEqual(total(Items.COBBLESTONE, above, barrel, below), 20, "total cobblestone");
-			helper.assertValueEqual(total(Items.DIRT, above, barrel, below), 7, "total dirt");
+			assertValueEqual(helper, total(Items.COBBLESTONE, above, barrel, below), 20, "total cobblestone");
+			assertValueEqual(helper, total(Items.DIRT, above, barrel, below), 7, "total dirt");
 		});
 		helper.runAfterDelay(20, () -> helper.assertTrue(above.countItem(Items.COBBLESTONE) == 16, "iron must move 2 at a time, left: " + above.countItem(Items.COBBLESTONE)));
 		helper.runAfterDelay(180, () -> {
-			helper.assertValueEqual(below.countItem(Items.COBBLESTONE), 20, "cobblestone below");
-			helper.assertValueEqual(below.countItem(Items.DIRT), 7, "dirt below");
+			assertValueEqual(helper, below.countItem(Items.COBBLESTONE), 20, "cobblestone below");
+			assertValueEqual(helper, below.countItem(Items.DIRT), 7, "dirt below");
 			helper.succeed();
 		});
 	}
@@ -99,14 +100,14 @@ public class AutomationTests
 	@GameTest(template = "empty", timeoutTicks = 200)
 	public static void hopperUpgradeDoesNotFeedVoid(GameTestHelper helper)
 	{
-		ItemBarrelBlockEntity barrel = placeBarrel(helper, YabbaRegistry.UPGRADE_HOPPER, YabbaRegistry.UPGRADE_VOID);
+		ItemBarrelBlockEntity barrel = placeBarrel(helper, YabbaRegistry.UPGRADE_HOPPER.get(), YabbaRegistry.UPGRADE_VOID.get());
 		insert(barrel, Items.COBBLESTONE, 4095);
 		ChestBlockEntity above = placeChest(helper, POS.above());
 		above.setItem(0, new ItemStack(Items.COBBLESTONE, 10));
 
 		helper.runAfterDelay(100, () -> {
-			helper.assertValueEqual(barrel.getCount(), 4096, "barrel count");
-			helper.assertValueEqual(above.countItem(Items.COBBLESTONE), 9, "cobblestone left in chest");
+			assertValueEqual(helper, barrel.getCount(), 4096, "barrel count");
+			assertValueEqual(helper, above.countItem(Items.COBBLESTONE), 9, "cobblestone left in chest");
 			helper.succeed();
 		});
 	}
@@ -115,12 +116,12 @@ public class AutomationTests
 	public static void nothingMovesWithoutHopperUpgrade(GameTestHelper helper)
 	{
 		ChestBlockEntity below = placeChest(helper, POS.below());
-		ItemBarrelBlockEntity barrel = placeBarrel(helper, YabbaRegistry.UPGRADE_IRON_TIER);
+		ItemBarrelBlockEntity barrel = placeBarrel(helper, YabbaRegistry.UPGRADE_IRON_TIER.get());
 		insert(barrel, Items.COBBLESTONE, 10);
 
 		helper.runAfterDelay(40, () -> {
 			helper.assertTrue(below.isEmpty(), "chest got items");
-			helper.assertValueEqual(barrel.getCount(), 10, "barrel count");
+			assertValueEqual(helper, barrel.getCount(), 10, "barrel count");
 			helper.succeed();
 		});
 	}
@@ -145,19 +146,19 @@ public class AutomationTests
 	public static void redstoneComesOutOfTheBack(GameTestHelper helper)
 	{
 		helper.setBlock(BACK, Blocks.REDSTONE_LAMP);
-		ItemBarrelBlockEntity barrel = placeBarrel(helper, YabbaRegistry.UPGRADE_REDSTONE_OUT);
-		helper.assertValueEqual(signal(helper, Direction.SOUTH), 0, "signal while empty");
+		ItemBarrelBlockEntity barrel = placeBarrel(helper, YabbaRegistry.UPGRADE_REDSTONE_OUT.get());
+		assertValueEqual(helper, signal(helper, Direction.SOUTH), 0, "signal while empty");
 
 		insert(barrel, Items.COBBLESTONE, 1);
 
 		for (Direction side : Direction.values())
 		{
-			helper.assertValueEqual(signal(helper, side), side == Direction.SOUTH ? 15 : 0, "signal " + side);
+			assertValueEqual(helper, signal(helper, side), side == Direction.SOUTH ? 15 : 0, "signal " + side);
 		}
 
 		helper.assertBlockProperty(BACK, RedstoneLampBlock.LIT, true);
 		barrel.extractItem(1, 1, false);
-		helper.assertValueEqual(signal(helper, Direction.SOUTH), 0, "signal after emptying");
+		assertValueEqual(helper, signal(helper, Direction.SOUTH), 0, "signal after emptying");
 
 		helper.runAfterDelay(8, () -> {
 			helper.assertBlockProperty(BACK, RedstoneLampBlock.LIT, false);
@@ -171,9 +172,9 @@ public class AutomationTests
 		helper.setBlock(POS.below(), Blocks.STONE);
 		helper.setBlock(BACK.below(), Blocks.STONE);
 		helper.setBlock(BACK, Blocks.REDSTONE_WIRE);
-		Player player = helper.makeMockPlayer(GameType.SURVIVAL);
+		Player player = helper.makeMockSurvivalPlayer();
 		player.setYRot(Direction.SOUTH.toYRot()); // Makes the barrel face north
-		ItemStack stack = barrelItem(Items.COBBLESTONE, 5, YabbaRegistry.UPGRADE_REDSTONE_OUT);
+		ItemStack stack = barrelItem(Items.COBBLESTONE, 5, YabbaRegistry.UPGRADE_REDSTONE_OUT.get());
 		BlockPos floor = helper.absolutePos(POS.below());
 		YabbaRegistry.ITEM_BARREL_ITEM.get().place(new BlockPlaceContext(player, InteractionHand.MAIN_HAND, stack, new BlockHitResult(Vec3.atCenterOf(floor).add(0, 0.5, 0), Direction.UP, floor, false)));
 
@@ -188,16 +189,16 @@ public class AutomationTests
 
 		if (count > 0)
 		{
-			stack.set(YabbaRegistry.BARREL_CONTENTS, new BarrelContents(new ItemStack(item), count));
+			new BarrelContents(new ItemStack(item), count).applyToItem(stack);
 		}
 
-		stack.set(YabbaRegistry.BARREL_UPGRADES, new BarrelUpgrades(Arrays.stream(upgrades).map(ItemStack::new).toList()));
+		new BarrelUpgrades(Arrays.stream(upgrades).map(ItemStack::new).toList()).applyToItem(stack);
 		return stack;
 	}
 
 	private static int stored(ItemStack barrel)
 	{
-		BarrelContents contents = barrel.get(YabbaRegistry.BARREL_CONTENTS);
+		BarrelContents contents = BarrelContents.of(barrel);
 		return contents == null ? 0 : contents.count();
 	}
 
@@ -211,62 +212,62 @@ public class AutomationTests
 
 	private static void assertPickup(GameTestHelper helper, ItemStack barrel, Item item, int dropped, int inBarrel, int inInventory)
 	{
-		Player player = helper.makeMockPlayer(GameType.SURVIVAL);
+		Player player = helper.makeMockSurvivalPlayer();
 		player.getInventory().setItem(5, barrel);
 		int before = stored(barrel);
 		ItemEntity entity = drop(helper, item, dropped);
 		entity.playerTouch(player);
 
-		helper.assertValueEqual(stored(player.getInventory().getItem(5)) - before, inBarrel, "items added to barrel");
-		helper.assertValueEqual(player.getInventory().countItem(item), inInventory, "items added to inventory");
+		assertValueEqual(helper, stored(player.getInventory().getItem(5)) - before, inBarrel, "items added to barrel");
+		assertValueEqual(helper, player.getInventory().countItem(item), inInventory, "items added to inventory");
 		helper.assertTrue(entity.isRemoved(), "dropped item is still there");
 	}
 
 	@GameTest(template = "empty")
 	public static void pickupFillsCarriedBarrel(GameTestHelper helper)
 	{
-		ItemLike pickup = YabbaRegistry.UPGRADE_PICKUP;
+		ItemLike pickup = YabbaRegistry.UPGRADE_PICKUP.get();
 		assertPickup(helper, barrelItem(Items.COBBLESTONE, 5, pickup), Items.COBBLESTONE, 64, 64, 0);
 		assertPickup(helper, barrelItem(Items.COBBLESTONE, 4086, pickup), Items.COBBLESTONE, 64, 10, 54);
 		assertPickup(helper, barrelItem(Items.COBBLESTONE, 4096, pickup), Items.COBBLESTONE, 64, 0, 64);
-		assertPickup(helper, barrelItem(Items.COBBLESTONE, 4096, pickup, YabbaRegistry.UPGRADE_IRON_TIER), Items.COBBLESTONE, 64, 64, 0);
+		assertPickup(helper, barrelItem(Items.COBBLESTONE, 4096, pickup, YabbaRegistry.UPGRADE_IRON_TIER.get()), Items.COBBLESTONE, 64, 64, 0);
 		assertPickup(helper, barrelItem(Items.COBBLESTONE, 5, pickup), Items.DIRT, 10, 0, 10);
 		assertPickup(helper, barrelItem(Items.COBBLESTONE, 0, pickup), Items.COBBLESTONE, 10, 0, 10);
-		assertPickup(helper, barrelItem(Items.COBBLESTONE, 5, YabbaRegistry.UPGRADE_VOID), Items.COBBLESTONE, 10, 0, 10);
+		assertPickup(helper, barrelItem(Items.COBBLESTONE, 5, YabbaRegistry.UPGRADE_VOID.get()), Items.COBBLESTONE, 10, 0, 10);
 		helper.succeed();
 	}
 
 	@GameTest(template = "empty")
 	public static void pickupSplitsOverSeveralBarrels(GameTestHelper helper)
 	{
-		Player player = helper.makeMockPlayer(GameType.SURVIVAL);
-		player.getInventory().setItem(1, barrelItem(Items.COBBLESTONE, 4076, YabbaRegistry.UPGRADE_PICKUP));
-		player.getInventory().setItem(2, barrelItem(Items.COBBLESTONE, 4066, YabbaRegistry.UPGRADE_PICKUP));
+		Player player = helper.makeMockSurvivalPlayer();
+		player.getInventory().setItem(1, barrelItem(Items.COBBLESTONE, 4076, YabbaRegistry.UPGRADE_PICKUP.get()));
+		player.getInventory().setItem(2, barrelItem(Items.COBBLESTONE, 4066, YabbaRegistry.UPGRADE_PICKUP.get()));
 		drop(helper, Items.COBBLESTONE, 64).playerTouch(player);
 
-		helper.assertValueEqual(stored(player.getInventory().getItem(1)), 4096, "first barrel");
-		helper.assertValueEqual(stored(player.getInventory().getItem(2)), 4096, "second barrel");
-		helper.assertValueEqual(player.getInventory().countItem(Items.COBBLESTONE), 14, "inventory");
+		assertValueEqual(helper, stored(player.getInventory().getItem(1)), 4096, "first barrel");
+		assertValueEqual(helper, stored(player.getInventory().getItem(2)), 4096, "second barrel");
+		assertValueEqual(helper, player.getInventory().countItem(Items.COBBLESTONE), 14, "inventory");
 		helper.succeed();
 	}
 
 	@GameTest(template = "empty")
 	public static void pickupWithFullInventoryKeepsTheRest(GameTestHelper helper)
 	{
-		Player player = helper.makeMockPlayer(GameType.SURVIVAL);
+		Player player = helper.makeMockSurvivalPlayer();
 
 		for (int i = 0; i < player.getInventory().items.size(); i++)
 		{
 			player.getInventory().setItem(i, new ItemStack(Items.DIRT, 64));
 		}
 
-		player.getInventory().setItem(5, barrelItem(Items.COBBLESTONE, 4086, YabbaRegistry.UPGRADE_PICKUP));
+		player.getInventory().setItem(5, barrelItem(Items.COBBLESTONE, 4086, YabbaRegistry.UPGRADE_PICKUP.get()));
 		ItemEntity entity = drop(helper, Items.COBBLESTONE, 64);
 		entity.playerTouch(player);
 		entity.playerTouch(player);
 
-		helper.assertValueEqual(stored(player.getInventory().getItem(5)), 4096, "barrel");
-		helper.assertValueEqual(entity.getItem().getCount(), 54, "left on the ground");
+		assertValueEqual(helper, stored(player.getInventory().getItem(5)), 4096, "barrel");
+		assertValueEqual(helper, entity.getItem().getCount(), 54, "left on the ground");
 		helper.assertFalse(entity.isRemoved(), "rest disappeared");
 		entity.discard();
 		helper.succeed();
@@ -275,8 +276,8 @@ public class AutomationTests
 	@GameTest(template = "empty")
 	public static void pickupRespectsDelayAndOwner(GameTestHelper helper)
 	{
-		Player player = helper.makeMockPlayer(GameType.SURVIVAL);
-		player.getInventory().setItem(5, barrelItem(Items.COBBLESTONE, 5, YabbaRegistry.UPGRADE_PICKUP));
+		Player player = helper.makeMockSurvivalPlayer();
+		player.getInventory().setItem(5, barrelItem(Items.COBBLESTONE, 5, YabbaRegistry.UPGRADE_PICKUP.get()));
 
 		ItemEntity delayed = drop(helper, Items.COBBLESTONE, 10);
 		delayed.setPickUpDelay(20);
@@ -285,8 +286,8 @@ public class AutomationTests
 		owned.setTarget(new UUID(1, 2));
 		owned.playerTouch(player);
 
-		helper.assertValueEqual(stored(player.getInventory().getItem(5)), 5, "barrel");
-		helper.assertValueEqual(delayed.getItem().getCount() + owned.getItem().getCount(), 20, "left on the ground");
+		assertValueEqual(helper, stored(player.getInventory().getItem(5)), 5, "barrel");
+		assertValueEqual(helper, delayed.getItem().getCount() + owned.getItem().getCount(), 20, "left on the ground");
 		delayed.discard();
 		owned.discard();
 		helper.succeed();
@@ -309,13 +310,13 @@ public class AutomationTests
 			}
 		}
 
-		ItemBarrelBlockEntity barrel = placeBarrel(helper, YabbaRegistry.UPGRADE_SMELTING);
+		ItemBarrelBlockEntity barrel = placeBarrel(helper, YabbaRegistry.UPGRADE_SMELTING.get());
 		insert(barrel, Items.RAW_IRON, 3);
 
-		helper.runAfterDelay(390, () -> helper.assertValueEqual(barrel.getCount(), 3, "raw iron before the time is up"));
+		helper.runAfterDelay(390, () -> assertValueEqual(helper, barrel.getCount(), 3, "raw iron before the time is up"));
 		helper.runAfterDelay(410, () -> {
-			helper.assertValueEqual(barrel.getCount(), 2, "raw iron");
-			helper.assertValueEqual(droppedNear(helper, Items.IRON_INGOT), 1, "dropped ingots");
+			assertValueEqual(helper, barrel.getCount(), 2, "raw iron");
+			assertValueEqual(helper, droppedNear(helper, Items.IRON_INGOT), 1, "dropped ingots");
 			helper.killAllEntitiesOfClass(ItemEntity.class);
 			helper.succeed();
 		});
@@ -324,11 +325,11 @@ public class AutomationTests
 	@GameTest(template = "empty", timeoutTicks = 500)
 	public static void smeltingKeepsUnsmeltableItems(GameTestHelper helper)
 	{
-		ItemBarrelBlockEntity barrel = placeBarrel(helper, YabbaRegistry.UPGRADE_SMELTING);
+		ItemBarrelBlockEntity barrel = placeBarrel(helper, YabbaRegistry.UPGRADE_SMELTING.get());
 		insert(barrel, Items.DIRT, 3);
 
 		helper.runAfterDelay(410, () -> {
-			helper.assertValueEqual(barrel.getCount(), 3, "dirt");
+			assertValueEqual(helper, barrel.getCount(), 3, "dirt");
 			helper.succeed();
 		});
 	}

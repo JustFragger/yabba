@@ -1,6 +1,6 @@
 plugins {
 	id 'java-library'
-	id 'net.neoforged.moddev' version '2.0.152'
+	id 'net.neoforged.moddev.legacyforge' version '2.0.152'
 }
 
 version = "${minecraft_version}-${mod_version}"
@@ -10,7 +10,7 @@ base {
 	archivesName = mod_id
 }
 
-java.toolchain.languageVersion = JavaLanguageVersion.of(21)
+java.toolchain.languageVersion = JavaLanguageVersion.of(17)
 
 sourceSets {
 	// In-game tests. Loaded as part of the mod in development, never included in the jar.
@@ -20,8 +20,8 @@ sourceSets {
 	}
 }
 
-neoForge {
-	version = project.neo_version
+legacyForge {
+	version = "${minecraft_version}-${forge_version}"
 	addModdingDependenciesTo(sourceSets.gametest)
 
 	parchment {
@@ -39,51 +39,31 @@ neoForge {
 	runs {
 		client {
 			client()
+			gameDirectory = project.file('run/forge-1.20.1')
 		}
 
 		server {
 			server()
 			programArgument '--nogui'
-			gameDirectory = project.file('run/server')
+			gameDirectory = project.file('run/forge-1.20.1-server')
 		}
 
 		gameTestServer {
 			type = 'gameTestServer'
-			gameDirectory = project.file('run/gametest')
+			gameDirectory = project.file('run/forge-1.20.1-gametest')
 		}
 
 		configureEach {
-			systemProperty 'neoforge.enabledGameTestNamespaces', project.mod_id
+			systemProperty 'forge.enabledGameTestNamespaces', project.mod_id
 			logLevel = org.slf4j.event.Level.INFO
 		}
 	}
 }
 
-repositories {
-	exclusiveContent {
-		forRepository {
-			maven {
-				name = 'JEI'
-				url = 'https://maven.blamejared.com'
-			}
-		}
-		filter {
-			includeGroup 'mezz.jei'
-			includeGroup 'net.mezzdev.config'
-		}
-	}
-}
-
-dependencies {
-	// JEI is optional for players, but always there in development
-	compileOnly "mezz.jei:jei-${minecraft_version}-neoforge-api:${jei_version}"
-	runtimeOnly "mezz.jei:jei-${minecraft_version}-neoforge:${jei_version}"
-}
-
 def generateModMetadata = tasks.register('generateModMetadata', ProcessResources) {
 	def props = [
 			minecraft_version_range: minecraft_version_range,
-			neo_version_range      : neo_version_range,
+			forge_version_range    : forge_version_range,
 			mod_id                 : mod_id,
 			mod_name               : mod_name,
 			mod_license            : mod_license,
@@ -96,7 +76,7 @@ def generateModMetadata = tasks.register('generateModMetadata', ProcessResources
 }
 
 sourceSets.main.resources.srcDir generateModMetadata
-neoForge.ideSyncTask generateModMetadata
+legacyForge.ideSyncTask generateModMetadata
 
 tasks.named('jar') {
 	from 'LICENSE'

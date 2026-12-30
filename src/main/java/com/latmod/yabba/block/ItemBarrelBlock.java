@@ -3,22 +3,18 @@ package com.latmod.yabba.block;
 import com.latmod.yabba.YabbaConfig;
 import com.latmod.yabba.YabbaRegistry;
 import com.latmod.yabba.item.UpgradeItem;
-import com.latmod.yabba.net.OpenBarrelSettingsPayload;
-import com.mojang.serialization.MapCodec;
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.particles.ParticleOptions;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.network.chat.Component;
-import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.util.Mth;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.InteractionHand;
-import net.minecraft.world.ItemInteractionResult;
+import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
-import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.TooltipFlag;
 import net.minecraft.world.level.BlockGetter;
@@ -32,7 +28,6 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.HitResult;
-import net.neoforged.neoforge.network.PacketDistributor;
 
 import javax.annotation.Nullable;
 import java.util.List;
@@ -42,19 +37,12 @@ import java.util.List;
  */
 public class ItemBarrelBlock extends SkinnedBlock
 {
-	public static final MapCodec<ItemBarrelBlock> CODEC = simpleCodec(ItemBarrelBlock::new);
 	private static final int EXTRACT_COOLDOWN = 3;
 	private static final int DOUBLE_CLICK_TICKS = 8;
 
 	public ItemBarrelBlock(Properties properties)
 	{
 		super(BarrelShape.BARREL, properties);
-	}
-
-	@Override
-	protected MapCodec<ItemBarrelBlock> codec()
-	{
-		return CODEC;
 	}
 
 	@Override
@@ -67,14 +55,14 @@ public class ItemBarrelBlock extends SkinnedBlock
 	 * Left-clicking the front takes items out. Creative players break the barrel instead, this isn't called for them.
 	 */
 	@Override
-	protected void attack(BlockState state, Level level, BlockPos pos, Player player)
+	public void attack(BlockState state, Level level, BlockPos pos, Player player)
 	{
 		if (level.isClientSide || player.isCreative() || !(level.getBlockEntity(pos) instanceof ItemBarrelBlockEntity barrel))
 		{
 			return;
 		}
 
-		HitResult hit = player.pick(player.blockInteractionRange(), 1F, false);
+		HitResult hit = player.pick(player.getBlockReach(), 1F, false);
 
 		if (!(hit instanceof BlockHitResult blockHit) || !blockHit.getBlockPos().equals(pos) || blockHit.getDirection() != state.getValue(FACING))
 		{
@@ -92,29 +80,20 @@ public class ItemBarrelBlock extends SkinnedBlock
 
 	/**
 	 * Right-click inserts the held stack, a second quick click inserts everything that matches from the inventory.
-	 * Upgrades are installed and the hammer and painter change the look instead. This is also called with an empty hand,
-	 * but while sneaking only if both hands are empty. That opens the settings.
+	 * Upgrades are installed instead. This is also called with an empty hand, but while sneaking only if both hands are empty.
 	 */
 	@Override
-	protected ItemInteractionResult useItemOn(ItemStack stack, BlockState state, Level level, BlockPos pos, Player player, InteractionHand hand, BlockHitResult hit)
+	public InteractionResult use(BlockState state, Level level, BlockPos pos, Player player, InteractionHand hand, BlockHitResult hit)
 	{
+		ItemStack stack = player.getItemInHand(hand);
+
 		if (Block.byItem(stack.getItem()) instanceof ItemBarrelBlock)
 		{
-			return ItemInteractionResult.SKIP_DEFAULT_BLOCK_INTERACTION; // Allows placing barrels against each other
+			return InteractionResult.PASS; // Allows placing barrels against each other
 		}
-		else if (useTool(stack, state, level, pos))
+		else if (stack.isEmpty() && player.isShiftKeyDown())
 		{
-			return ItemInteractionResult.sidedSuccess(level.isClientSide);
-		}
-
-		if (stack.isEmpty() && player.isShiftKeyDown())
-		{
-			if (hand == InteractionHand.MAIN_HAND && player instanceof ServerPlayer serverPlayer)
-			{
-				PacketDistributor.sendToPlayer(serverPlayer, new OpenBarrelSettingsPayload(pos));
-			}
-
-			return ItemInteractionResult.sidedSuccess(level.isClientSide);
+			return InteractionResult.PASS;
 		}
 
 		if (hand == InteractionHand.MAIN_HAND && !level.isClientSide && level.getBlockEntity(pos) instanceof ItemBarrelBlockEntity barrel)
@@ -128,7 +107,7 @@ public class ItemBarrelBlock extends SkinnedBlock
 					player.displayClientMessage(error, true);
 				}
 
-				return ItemInteractionResult.SUCCESS;
+				return InteractionResult.SUCCESS;
 			}
 
 			long time = level.getGameTime();
@@ -145,17 +124,16 @@ public class ItemBarrelBlock extends SkinnedBlock
 			barrel.lastClick = time;
 		}
 
-		return ItemInteractionResult.sidedSuccess(level.isClientSide);
+		return InteractionResult.sidedSuccess(level.isClientSide);
 	}
 
 	@Override
-	public void appendHoverText(ItemStack stack, Item.TooltipContext context, List<Component> tooltip, TooltipFlag flag)
+	public void appendHoverText(ItemStack stack, @Nullable BlockGetter level, List<Component> tooltip, TooltipFlag flag)
 	{
-		super.appendHoverText(stack, context, tooltip, flag);
+		super.appendHoverText(stack, level, tooltip, flag);
 
-		BarrelContents contents = stack.get(YabbaRegistry.BARREL_CONTENTS);
-		BarrelUpgrades barrelUpgrades = stack.get(YabbaRegistry.BARREL_UPGRADES);
-		List<ItemStack> upgrades = barrelUpgrades == null ? List.of() : barrelUpgrades.stacks();
+		BarrelContents contents = BarrelContents.of(stack);
+		List<ItemStack> upgrades = BarrelUpgrades.of(stack).stacks();
 
 		if (contents != null)
 		{
@@ -163,11 +141,6 @@ public class ItemBarrelBlock extends SkinnedBlock
 		}
 
 		tooltip.add(Component.translatable("yabba.tier").append(": ").append(Component.translatable(ItemBarrelBlockEntity.getTier(upgrades).getLangKey())));
-
-		if (stack.getOrDefault(YabbaRegistry.BARREL_SETTINGS, BarrelSettings.DEFAULT).locked())
-		{
-			tooltip.add(Component.translatable("barrel_config.locked"));
-		}
 
 		if (contents != null && !ItemBarrelBlockEntity.isCreative(upgrades))
 		{
@@ -200,6 +173,11 @@ public class ItemBarrelBlock extends SkinnedBlock
 		// The contents are only restored after neighbors were told about the new block
 		if (!level.isClientSide && level.getBlockEntity(pos) instanceof ItemBarrelBlockEntity barrel)
 		{
+			if (stack.hasCustomHoverName())
+			{
+				barrel.setCustomName(stack.getHoverName());
+			}
+
 			barrel.updateRedstoneConnection();
 		}
 	}
@@ -207,13 +185,13 @@ public class ItemBarrelBlock extends SkinnedBlock
 	// Redstone comes out of the back. The direction points from the neighbor to the barrel, so there it equals the facing.
 
 	@Override
-	protected boolean isSignalSource(BlockState state)
+	public boolean isSignalSource(BlockState state)
 	{
 		return true;
 	}
 
 	@Override
-	protected int getSignal(BlockState state, BlockGetter level, BlockPos pos, Direction direction)
+	public int getSignal(BlockState state, BlockGetter level, BlockPos pos, Direction direction)
 	{
 		return direction == state.getValue(FACING) && level.getBlockEntity(pos) instanceof ItemBarrelBlockEntity barrel ? barrel.getSignal() : 0;
 	}
@@ -221,13 +199,13 @@ public class ItemBarrelBlock extends SkinnedBlock
 	@Override
 	public boolean canConnectRedstone(BlockState state, BlockGetter level, BlockPos pos, @Nullable Direction direction)
 	{
-		return direction == state.getValue(FACING) && level.getBlockEntity(pos) instanceof ItemBarrelBlockEntity barrel && barrel.hasUpgrade(YabbaRegistry.UPGRADE_REDSTONE_OUT);
+		return direction == state.getValue(FACING) && level.getBlockEntity(pos) instanceof ItemBarrelBlockEntity barrel && barrel.hasUpgrade(YabbaRegistry.UPGRADE_REDSTONE_OUT.get());
 	}
 
 	@Override
 	public void animateTick(BlockState state, Level level, BlockPos pos, RandomSource random)
 	{
-		if (!(level.getBlockEntity(pos) instanceof ItemBarrelBlockEntity barrel) || !barrel.hasUpgrade(YabbaRegistry.UPGRADE_SMELTING))
+		if (!(level.getBlockEntity(pos) instanceof ItemBarrelBlockEntity barrel) || !barrel.hasUpgrade(YabbaRegistry.UPGRADE_SMELTING.get()))
 		{
 			return;
 		}
@@ -254,7 +232,7 @@ public class ItemBarrelBlock extends SkinnedBlock
 	@Override
 	public float getExplosionResistance(BlockState state, BlockGetter level, BlockPos pos, Explosion explosion)
 	{
-		if (level.getBlockEntity(pos) instanceof ItemBarrelBlockEntity barrel && barrel.hasUpgrade(YabbaRegistry.UPGRADE_OBSIDIAN_SHELL))
+		if (level.getBlockEntity(pos) instanceof ItemBarrelBlockEntity barrel && barrel.hasUpgrade(YabbaRegistry.UPGRADE_OBSIDIAN_SHELL.get()))
 		{
 			return Float.MAX_VALUE;
 		}

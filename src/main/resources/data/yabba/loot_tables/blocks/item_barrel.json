@@ -1,0 +1,70 @@
+{
+	"type": "minecraft:block",
+	"pools": [
+		{
+			"rolls": 1,
+			"entries": [
+				{
+					"type": "minecraft:item",
+					"name": "yabba:item_barrel",
+					"functions": [
+						{
+							"function": "minecraft:copy_name",
+							"source": "block_entity"
+						},
+						{
+							"function": "minecraft:copy_nbt",
+							"source": "block_entity",
+							"ops": [
+								{
+									"source": "Item",
+									"target": "BlockEntityTag.Item",
+									"op": "replace"
+								},
+								{
+									"source": "Count",
+									"target": "BlockEntityTag.Count",
+									"op": "replace"
+								},
+								{
+									"source": "Upgrades",
+									"target": "BlockEntityTag.Upgrades",
+									"op": "replace"
+								},
+								{
+									"source": "Settings",
+									"target": "BlockEntityTag.Settings",
+									"op": "replace"
+								},
+								{
+									"source": "Skin",
+									"target": "BlockEntityTag.Skin",
+									"op": "replace"
+								}
+							]
+						},
+						{
+							"function": "minecraft:copy_state",
+							"block": "yabba:item_barrel",
+							"properties": [
+								"shape"
+							],
+							"conditions": [
+								{
+									"condition": "minecraft:inverted",
+									"term": {
+										"condition": "minecraft:block_state_property",
+										"block": "yabba:item_barrel",
+										"properties": {
+											"shape": "barrel"
+										}
+									}
+								}
+							]
+						}
+					]
+				}
+			]
+		}
+	]
+}

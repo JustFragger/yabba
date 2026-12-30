@@ -7,10 +7,11 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.stats.Stats;
 import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.item.BlockItem;
 import net.minecraft.world.item.ItemStack;
-import net.neoforged.neoforge.common.util.TriState;
-import net.neoforged.neoforge.event.EventHooks;
-import net.neoforged.neoforge.event.entity.player.ItemEntityPickupEvent;
+import net.minecraftforge.event.ForgeEventFactory;
+import net.minecraftforge.event.entity.player.EntityItemPickupEvent;
+import net.minecraftforge.eventbus.api.Event;
 
 /**
  * Puts picked up items into carried barrels that have the pickup upgrade and already hold that item.
@@ -21,13 +22,13 @@ final class PickupHandler
 	{
 	}
 
-	static void onItemPickup(ItemEntityPickupEvent.Pre event)
+	static void onItemPickup(EntityItemPickupEvent event)
 	{
-		Player player = event.getPlayer();
-		ItemEntity entity = event.getItemEntity();
+		Player player = event.getEntity();
+		ItemEntity entity = event.getItem();
 
-		// The event is also fired while the player isn't allowed to pick up the item yet
-		if (event.canPickup().isFalse() || entity.hasPickUpDelay() || entity.getTarget() != null && !entity.getTarget().equals(player.getUUID()))
+		// The event is also fired for players who aren't allowed to pick up the item
+		if (event.getResult() == Event.Result.DENY || entity.hasPickUpDelay() || entity.target != null && !entity.target.equals(player.getUUID()))
 		{
 			return;
 		}
@@ -61,8 +62,8 @@ final class PickupHandler
 
 		if (stack.isEmpty())
 		{
-			event.setCanPickup(TriState.FALSE);
-			EventHooks.fireItemPickupPost(entity, player, original);
+			event.setCanceled(true);
+			ForgeEventFactory.firePlayerItemPickupEvent(player, entity, original);
 			entity.discard();
 		}
 	}
@@ -72,18 +73,23 @@ final class PickupHandler
 	 */
 	private static int insertIntoBarrel(ItemStack barrelStack, ItemStack stack)
 	{
-		BarrelContents contents = barrelStack.get(YabbaRegistry.BARREL_CONTENTS);
-		BarrelUpgrades upgrades = barrelStack.get(YabbaRegistry.BARREL_UPGRADES);
+		// Checked first because this runs for every carried item
+		if (barrelStack.getCount() != 1 || !barrelStack.is(YabbaRegistry.ITEM_BARREL_ITEM.get()))
+		{
+			return 0;
+		}
 
-		if (barrelStack.getCount() != 1 || contents == null || upgrades == null || !ItemStack.isSameItemSameComponents(contents.item(), stack))
+		BarrelContents contents = BarrelContents.of(barrelStack);
+
+		if (contents == null || !ItemStack.isSameItemSameTags(contents.item(), stack))
 		{
 			return 0;
 		}
 
 		ItemBarrelBlockEntity barrel = new ItemBarrelBlockEntity(BlockPos.ZERO, YabbaRegistry.ITEM_BARREL.get().defaultBlockState());
-		barrel.applyComponentsFromItemStack(barrelStack);
+		barrel.load(BlockItem.getBlockEntityData(barrelStack));
 
-		if (!barrel.hasUpgrade(YabbaRegistry.UPGRADE_PICKUP))
+		if (!barrel.hasUpgrade(YabbaRegistry.UPGRADE_PICKUP.get()))
 		{
 			return 0;
 		}
@@ -92,8 +98,8 @@ final class PickupHandler
 
 		if (taken > 0)
 		{
-			barrelStack.set(YabbaRegistry.BARREL_CONTENTS, new BarrelContents(barrel.getStoredItem(), barrel.getCount()));
-			barrelStack.set(YabbaRegistry.BARREL_UPGRADES, new BarrelUpgrades(barrel.getUpgrades()));
+			new BarrelContents(barrel.getStoredItem(), barrel.getCount()).applyToItem(barrelStack);
+			new BarrelUpgrades(barrel.getUpgrades()).applyToItem(barrelStack);
 		}
 
 		return taken;

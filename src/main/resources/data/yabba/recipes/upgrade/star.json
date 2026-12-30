@@ -1,0 +1,17 @@
+{
+	"type": "minecraft:crafting_shapeless",
+	"category": "misc",
+	"group": "yabba:upgrade_tier",
+	"ingredients": [
+		{
+			"item": "yabba:upgrade_blank"
+		},
+		{
+			"tag": "forge:nether_stars"
+		}
+	],
+	"result": {
+		"item": "yabba:upgrade_star_tier",
+		"count": 64
+	}
+}

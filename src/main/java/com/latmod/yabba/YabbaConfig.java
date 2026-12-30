@@ -5,7 +5,7 @@ import com.latmod.yabba.core.Tier;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.item.ItemStack;
-import net.neoforged.neoforge.common.ModConfigSpec;
+import net.minecraftforge.common.ForgeConfigSpec;
 
 import java.util.EnumMap;
 import java.util.List;
@@ -16,18 +16,18 @@ import java.util.Map;
  */
 public final class YabbaConfig
 {
-	public static final ModConfigSpec SPEC;
-	public static final ModConfigSpec.BooleanValue SNEAK_LEFT_CLICK_EXTRACTS_STACK;
-	public static final ModConfigSpec.BooleanValue TRANSFORM_STAR_TO_CREATIVE;
-	public static final ModConfigSpec.IntValue ANTIBARREL_CAPACITY;
-	public static final ModConfigSpec.IntValue ANTIBARREL_ITEMS_PER_TYPE;
-	private static final ModConfigSpec.ConfigValue<List<? extends String>> BARREL_INPUT_BLACKLIST;
-	private static final ModConfigSpec.ConfigValue<List<? extends String>> BARREL_CREATIVE_BLACKLIST;
-	private static final Map<Tier, ModConfigSpec.IntValue> MAX_ITEM_STACKS = new EnumMap<>(Tier.class);
+	public static final ForgeConfigSpec SPEC;
+	public static final ForgeConfigSpec.BooleanValue SNEAK_LEFT_CLICK_EXTRACTS_STACK;
+	public static final ForgeConfigSpec.BooleanValue TRANSFORM_STAR_TO_CREATIVE;
+	public static final ForgeConfigSpec.IntValue ANTIBARREL_CAPACITY;
+	public static final ForgeConfigSpec.IntValue ANTIBARREL_ITEMS_PER_TYPE;
+	private static final ForgeConfigSpec.ConfigValue<List<? extends String>> BARREL_INPUT_BLACKLIST;
+	private static final ForgeConfigSpec.ConfigValue<List<? extends String>> BARREL_CREATIVE_BLACKLIST;
+	private static final Map<Tier, ForgeConfigSpec.IntValue> MAX_ITEM_STACKS = new EnumMap<>(Tier.class);
 
 	static
 	{
-		ModConfigSpec.Builder builder = new ModConfigSpec.Builder();
+		ForgeConfigSpec.Builder builder = new ForgeConfigSpec.Builder();
 
 		builder.push("general");
 		SNEAK_LEFT_CLICK_EXTRACTS_STACK = builder
@@ -41,13 +41,13 @@ public final class YabbaConfig
 				.defineInRange("antibarrel_items_per_type", Integer.MAX_VALUE, 1, Integer.MAX_VALUE);
 		BARREL_INPUT_BLACKLIST = builder
 				.comment("Item IDs that are blacklisted from insertion in barrels.")
-				.defineListAllowEmpty("barrel_input_blacklist", List.of(), () -> "", YabbaConfig::isItemId);
+				.defineListAllowEmpty("barrel_input_blacklist", List.of(), YabbaConfig::isItemId);
 		TRANSFORM_STAR_TO_CREATIVE = builder
 				.comment("When you fill up a barrel with Star/Infinite Capacity tier (2 billion items), it becomes a creative barrel.")
 				.define("transform_star_to_creative", false);
 		BARREL_CREATIVE_BLACKLIST = builder
 				.comment("Item IDs that are blacklisted from using with creative upgrade by players in barrels.")
-				.defineListAllowEmpty("barrel_creative_blacklist", List.of("yabba:upgrade_creative", "ftbquests:lootcrate"), () -> "", YabbaConfig::isItemId);
+				.defineListAllowEmpty("barrel_creative_blacklist", List.of("yabba:upgrade_creative", "ftbquests:lootcrate"), YabbaConfig::isItemId);
 		builder.pop();
 
 		builder.push("tier");
@@ -65,7 +65,7 @@ public final class YabbaConfig
 	{
 	}
 
-	private static void defineTier(ModConfigSpec.Builder builder, Tier tier, int maxStacks)
+	private static void defineTier(ForgeConfigSpec.Builder builder, Tier tier, int maxStacks)
 	{
 		MAX_ITEM_STACKS.put(tier, builder.defineInRange(tier.id + "_max_item_stacks", maxStacks, 1, 1000000));
 	}

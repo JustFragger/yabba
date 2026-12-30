@@ -157,10 +157,10 @@ public class ItemBarrelRenderer implements BlockEntityRenderer<ItemBarrelBlockEn
 
 	private static void renderRect(float x1, float y1, float x2, float y2, float z, int color, PoseStack.Pose pose, VertexConsumer buffer)
 	{
-		buffer.addVertex(pose, x1, y1, z).setColor(color).setLight(LightTexture.FULL_BRIGHT);
-		buffer.addVertex(pose, x2, y1, z).setColor(color).setLight(LightTexture.FULL_BRIGHT);
-		buffer.addVertex(pose, x2, y2, z).setColor(color).setLight(LightTexture.FULL_BRIGHT);
-		buffer.addVertex(pose, x1, y2, z).setColor(color).setLight(LightTexture.FULL_BRIGHT);
+		buffer.vertex(pose.pose(), x1, y1, z).color(color).uv2(LightTexture.FULL_BRIGHT).endVertex();
+		buffer.vertex(pose.pose(), x2, y1, z).color(color).uv2(LightTexture.FULL_BRIGHT).endVertex();
+		buffer.vertex(pose.pose(), x2, y2, z).color(color).uv2(LightTexture.FULL_BRIGHT).endVertex();
+		buffer.vertex(pose.pose(), x1, y2, z).color(color).uv2(LightTexture.FULL_BRIGHT).endVertex();
 	}
 
 	private static boolean isLookedAt(ItemBarrelBlockEntity barrel)

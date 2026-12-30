@@ -1,29 +1,32 @@
 package com.latmod.yabba.block;
 
-import com.latmod.yabba.YabbaRegistry;
 import net.minecraft.core.BlockPos;
-import net.minecraft.core.HolderLookup;
-import net.minecraft.core.component.DataComponentMap;
 import net.minecraft.nbt.CompoundTag;
+import net.minecraft.network.chat.Component;
 import net.minecraft.network.protocol.Packet;
 import net.minecraft.network.protocol.game.ClientGamePacketListener;
 import net.minecraft.network.protocol.game.ClientboundBlockEntityDataPacket;
 import net.minecraft.resources.ResourceLocation;
+import net.minecraft.world.Nameable;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.block.state.BlockState;
-import net.neoforged.neoforge.client.model.data.ModelData;
-import net.neoforged.neoforge.client.model.data.ModelProperty;
+import net.minecraftforge.client.model.data.ModelData;
+import net.minecraftforge.client.model.data.ModelProperty;
+
+import javax.annotation.Nullable;
 
 /**
  * @author LatvianModder
  */
-public abstract class SkinnedBlockEntity extends BlockEntity
+public abstract class SkinnedBlockEntity extends BlockEntity implements Nameable
 {
 	public static final ModelProperty<ResourceLocation> SKIN_PROPERTY = new ModelProperty<>();
 
 	private ResourceLocation skin = BarrelSkin.DEFAULT;
+	@Nullable
+	private Component customName;
 
 	protected SkinnedBlockEntity(BlockEntityType<?> type, BlockPos pos, BlockState state)
 	{
@@ -60,6 +63,28 @@ public abstract class SkinnedBlockEntity extends BlockEntity
 		}
 	}
 
+	@Override
+	public Component getName()
+	{
+		return customName == null ? getBlockState().getBlock().getName() : customName;
+	}
+
+	@Nullable
+	@Override
+	public Component getCustomName()
+	{
+		return customName;
+	}
+
+	/**
+	 * The name given to the item in an anvil, only kept for when the block is broken again.
+	 */
+	void setCustomName(@Nullable Component name)
+	{
+		customName = name;
+		setChanged();
+	}
+
 	protected void dataChanged()
 	{
 		setChanged();
@@ -78,10 +103,10 @@ public abstract class SkinnedBlockEntity extends BlockEntity
 	}
 
 	@Override
-	public CompoundTag getUpdateTag(HolderLookup.Provider registries)
+	public CompoundTag getUpdateTag()
 	{
-		CompoundTag tag = saveCustomOnly(registries);
-		tag.putString("Skin", skin.toString()); // Clients ignore empty tags, so without this they wouldn't notice an emptied barrel
+		CompoundTag tag = saveWithoutMetadata();
+		tag.putString(BarrelSkin.KEY, skin.toString()); // Clients ignore empty tags, so without this they wouldn't notice an emptied barrel
 		return tag;
 	}
 
@@ -92,47 +117,26 @@ public abstract class SkinnedBlockEntity extends BlockEntity
 	}
 
 	@Override
-	protected void saveAdditional(CompoundTag tag, HolderLookup.Provider registries)
+	protected void saveAdditional(CompoundTag tag)
 	{
-		super.saveAdditional(tag, registries);
+		super.saveAdditional(tag);
 
 		if (!skin.equals(BarrelSkin.DEFAULT))
 		{
-			tag.putString("Skin", skin.toString());
+			tag.putString(BarrelSkin.KEY, skin.toString());
+		}
+
+		if (customName != null)
+		{
+			tag.putString("CustomName", Component.Serializer.toJson(customName));
 		}
 	}
 
 	@Override
-	protected void loadAdditional(CompoundTag tag, HolderLookup.Provider registries)
+	public void load(CompoundTag tag)
 	{
-		super.loadAdditional(tag, registries);
-		ResourceLocation loaded = tag.contains("Skin") ? ResourceLocation.tryParse(tag.getString("Skin")) : null;
-		setSkin(loaded == null ? BarrelSkin.DEFAULT : loaded);
-	}
-
-	@Override
-	protected void applyImplicitComponents(DataComponentInput input)
-	{
-		super.applyImplicitComponents(input);
-		setSkin(input.getOrDefault(YabbaRegistry.SKIN, BarrelSkin.DEFAULT));
-	}
-
-	@Override
-	protected void collectImplicitComponents(DataComponentMap.Builder builder)
-	{
-		super.collectImplicitComponents(builder);
-
-		if (!skin.equals(BarrelSkin.DEFAULT))
-		{
-			builder.set(YabbaRegistry.SKIN, skin);
-		}
-	}
-
-	@Override
-	@SuppressWarnings("deprecation")
-	public void removeComponentsFromTag(CompoundTag tag)
-	{
-		super.removeComponentsFromTag(tag);
-		tag.remove("Skin");
+		super.load(tag);
+		setSkin(BarrelSkin.load(tag));
+		customName = tag.contains("CustomName") ? Component.Serializer.fromJson(tag.getString("CustomName")) : null;
 	}
 }

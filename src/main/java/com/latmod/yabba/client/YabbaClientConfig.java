@@ -1,6 +1,6 @@
 package com.latmod.yabba.client;
 
-import net.neoforged.neoforge.common.ModConfigSpec;
+import net.minecraftforge.common.ForgeConfigSpec;
 
 /**
  * @author LatvianModder
@@ -22,17 +22,17 @@ final class YabbaClientConfig
 		}
 	}
 
-	static final ModConfigSpec SPEC;
-	static final ModConfigSpec.EnumValue<Override> ALWAYS_DISPLAY_DATA;
-	static final ModConfigSpec.EnumValue<Override> DISPLAY_BAR;
-	private static final ModConfigSpec.ConfigValue<String> BAR_BORDER;
-	private static final ModConfigSpec.ConfigValue<String> BAR_FILLED;
-	private static final ModConfigSpec.ConfigValue<String> BAR_FREE;
-	private static final ModConfigSpec.IntValue BAR_ALPHA;
+	static final ForgeConfigSpec SPEC;
+	static final ForgeConfigSpec.EnumValue<Override> ALWAYS_DISPLAY_DATA;
+	static final ForgeConfigSpec.EnumValue<Override> DISPLAY_BAR;
+	private static final ForgeConfigSpec.ConfigValue<String> BAR_BORDER;
+	private static final ForgeConfigSpec.ConfigValue<String> BAR_FILLED;
+	private static final ForgeConfigSpec.ConfigValue<String> BAR_FREE;
+	private static final ForgeConfigSpec.IntValue BAR_ALPHA;
 
 	static
 	{
-		ModConfigSpec.Builder builder = new ModConfigSpec.Builder();
+		ForgeConfigSpec.Builder builder = new ForgeConfigSpec.Builder();
 
 		builder.push("general");
 		ALWAYS_DISPLAY_DATA = builder
@@ -57,7 +57,7 @@ final class YabbaClientConfig
 	{
 	}
 
-	private static ModConfigSpec.ConfigValue<String> defineColor(ModConfigSpec.Builder builder, String name, String color)
+	private static ForgeConfigSpec.ConfigValue<String> defineColor(ForgeConfigSpec.Builder builder, String name, String color)
 	{
 		return builder.define(name, color, o -> o instanceof String s && s.matches("#[0-9a-fA-F]{6}"));
 	}
@@ -77,7 +77,7 @@ final class YabbaClientConfig
 		return getColor(BAR_FREE);
 	}
 
-	private static int getColor(ModConfigSpec.ConfigValue<String> value)
+	private static int getColor(ForgeConfigSpec.ConfigValue<String> value)
 	{
 		return BAR_ALPHA.get() << 24 | Integer.parseInt(value.get().substring(1), 16);
 	}

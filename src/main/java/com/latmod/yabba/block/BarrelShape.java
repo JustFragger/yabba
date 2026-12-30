@@ -1,18 +1,14 @@
 package com.latmod.yabba.block;
 
-import com.mojang.serialization.Codec;
-import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.core.Direction;
-import net.minecraft.core.component.DataComponents;
+import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.Component;
-import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.util.StringRepresentable;
+import net.minecraft.world.item.BlockItem;
 import net.minecraft.world.item.ItemStack;
-import net.minecraft.world.item.component.BlockItemStateProperties;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.phys.shapes.Shapes;
 import net.minecraft.world.phys.shapes.VoxelShape;
-import net.neoforged.neoforge.network.codec.NeoForgeStreamCodecs;
 
 /**
  * The look of a barrel, selected with the hammer.
@@ -29,9 +25,6 @@ public enum BarrelShape implements StringRepresentable
 	PANEL("panel", 12, false),
 	SLAB("slab", 8, false),
 	BLOCK("block", 0, false);
-
-	public static final Codec<BarrelShape> CODEC = StringRepresentable.fromEnum(BarrelShape::values);
-	public static final StreamCodec<FriendlyByteBuf, BarrelShape> STREAM_CODEC = NeoForgeStreamCodecs.enumCodec(BarrelShape.class);
 
 	private final String name;
 
@@ -77,8 +70,8 @@ public enum BarrelShape implements StringRepresentable
 
 	public static BarrelShape ofItem(ItemStack stack)
 	{
-		BarrelShape shape = stack.getOrDefault(DataComponents.BLOCK_STATE, BlockItemStateProperties.EMPTY).get(SkinnedBlock.SHAPE);
-		return shape == null ? getDefault(stack) : shape;
+		CompoundTag state = stack.getTagElement(BlockItem.BLOCK_STATE_TAG);
+		return state == null ? getDefault(stack) : SkinnedBlock.SHAPE.getValue(state.getString(SkinnedBlock.SHAPE.getName())).orElseGet(() -> getDefault(stack));
 	}
 
 	private static BarrelShape getDefault(ItemStack stack)
@@ -93,7 +86,7 @@ public enum BarrelShape implements StringRepresentable
 	{
 		if (this != getDefault(stack))
 		{
-			stack.set(DataComponents.BLOCK_STATE, BlockItemStateProperties.EMPTY.with(SkinnedBlock.SHAPE, this));
+			stack.getOrCreateTagElement(BlockItem.BLOCK_STATE_TAG).putString(SkinnedBlock.SHAPE.getName(), name);
 		}
 	}
 }

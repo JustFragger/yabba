@@ -1,0 +1,22 @@
+{
+	"type": "minecraft:crafting_shaped",
+	"category": "misc",
+	"group": "yabba:barrel",
+	"pattern": [
+		"WSW",
+		"W W",
+		"WWW"
+	],
+	"key": {
+		"W": {
+			"tag": "minecraft:logs"
+		},
+		"S": {
+			"tag": "minecraft:wooden_slabs"
+		}
+	},
+	"result": {
+		"item": "yabba:item_barrel",
+		"count": 1
+	}
+}
