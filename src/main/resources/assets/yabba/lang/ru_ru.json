@@ -45,5 +45,10 @@
 	"barrel_config.hopper.down": "Вниз",
 	"barrel_config.hopper.collect": "Собирать",
 	"barrel_config.redstone.mode": "Режим",
-	"barrel_config.redstone.count": "Количество"
+	"barrel_config.redstone.count": "Количество",
+	"block.yabba.item_barrel_connector": "Разъём предметной бочки",
+	"block.yabba.item_barrel_connector.connected": "Соединено бочек: %s",
+	"block.yabba.antibarrel": "Антибочка",
+	"block.yabba.antibarrel.tooltip": "Хранит много не стакуемых предметов.",
+	"block.yabba.antibarrel.items": "%s предметов, %s/%s типов"
 }

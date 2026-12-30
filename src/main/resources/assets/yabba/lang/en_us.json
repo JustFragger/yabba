@@ -66,5 +66,11 @@
 	"barrel_config.hopper.up.info": "Take items from the container above",
 	"barrel_config.hopper.down.info": "Move items into the container below",
 	"barrel_config.hopper.collect.info": "Pick up items lying on top of the barrel",
-	"barrel_config.redstone.mode.info": "How the number of items is compared with the count to give a signal"
+	"barrel_config.redstone.mode.info": "How the number of items is compared with the count to give a signal",
+	"block.yabba.item_barrel_connector": "Item Barrel Connector",
+	"block.yabba.item_barrel_connector.connected": "Connected barrels: %s",
+	"block.yabba.antibarrel": "AntiBarrel",
+	"block.yabba.antibarrel.tooltip": "Stores a lot of non-stackable items.",
+	"block.yabba.antibarrel.items": "%s items, %s/%s types",
+	"lang.yabba.empty": "Empty"
 }

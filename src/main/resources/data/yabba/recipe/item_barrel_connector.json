@@ -1,0 +1,28 @@
+{
+	"type": "minecraft:crafting_shaped",
+	"category": "building",
+	"group": "yabba:item_barrel_connector",
+	"pattern": [
+		"QUQ",
+		"EDE",
+		"QUQ"
+	],
+	"key": {
+		"U": {
+			"item": "yabba:upgrade_blank"
+		},
+		"Q": {
+			"tag": "minecraft:planks"
+		},
+		"E": {
+			"tag": "c:chests/wooden"
+		},
+		"D": {
+			"tag": "c:gems/diamond"
+		}
+	},
+	"result": {
+		"id": "yabba:item_barrel_connector",
+		"count": 1
+	}
+}

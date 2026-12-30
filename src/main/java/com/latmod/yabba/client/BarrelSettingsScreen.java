@@ -12,10 +12,13 @@ import net.minecraft.client.gui.components.EditBox;
 import net.minecraft.client.gui.components.StringWidget;
 import net.minecraft.client.gui.components.Tooltip;
 import net.minecraft.client.gui.screens.Screen;
+import net.minecraft.core.BlockPos;
 import net.minecraft.network.chat.CommonComponents;
 import net.minecraft.network.chat.Component;
 import net.neoforged.neoforge.network.PacketDistributor;
 
+import javax.annotation.Nullable;
+import java.util.Optional;
 import java.util.function.Consumer;
 
 /**
@@ -33,6 +36,10 @@ class BarrelSettingsScreen extends Screen
 	private static final int COUNT_BOX_WIDTH = 90;
 
 	private final ItemBarrelBlockEntity barrel;
+	@Nullable
+	private final Screen parent;
+	@Nullable
+	private final BlockPos connector;
 	private final boolean creative;
 	private final boolean hopper;
 	private final boolean redstone;
@@ -51,8 +58,19 @@ class BarrelSettingsScreen extends Screen
 
 	BarrelSettingsScreen(ItemBarrelBlockEntity barrel)
 	{
+		this(barrel, null, null);
+	}
+
+	/**
+	 * @param parent    shown again after closing
+	 * @param connector the connector this was opened from
+	 */
+	BarrelSettingsScreen(ItemBarrelBlockEntity barrel, @Nullable Screen parent, @Nullable BlockPos connector)
+	{
 		super(Component.translatable("barrel_config.title"));
 		this.barrel = barrel;
+		this.parent = parent;
+		this.connector = connector;
 		creative = barrel.isCreative();
 		hopper = barrel.hasUpgrade(YabbaRegistry.UPGRADE_HOPPER);
 		redstone = barrel.hasUpgrade(YabbaRegistry.UPGRADE_REDSTONE_OUT);
@@ -177,7 +195,7 @@ class BarrelSettingsScreen extends Screen
 	{
 		if (barrel.isRemoved())
 		{
-			minecraft.setScreen(null);
+			minecraft.setScreen(parent);
 		}
 	}
 
@@ -188,10 +206,10 @@ class BarrelSettingsScreen extends Screen
 
 		if (!settings.equals(barrel.getSettings()))
 		{
-			PacketDistributor.sendToServer(new SetBarrelSettingsPayload(barrel.getBlockPos(), settings));
+			PacketDistributor.sendToServer(new SetBarrelSettingsPayload(barrel.getBlockPos(), Optional.ofNullable(connector), settings));
 		}
 
-		super.onClose();
+		minecraft.setScreen(parent);
 	}
 
 	@Override

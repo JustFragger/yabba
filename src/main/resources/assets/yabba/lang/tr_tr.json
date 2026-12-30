@@ -35,5 +35,10 @@
 	"yabba.yabba_model.crate": "Kasa",
 	"item.yabba.painter": "Fıçı Boyacısı",
 	"lang.yabba.skin": "Görünüş: %s",
-	"block.yabba.decorative_block": "Dekoratif Blok"
+	"block.yabba.decorative_block": "Dekoratif Blok",
+	"block.yabba.item_barrel_connector": "Eşya Fıçısı Bağlayıcısı",
+	"block.yabba.item_barrel_connector.connected": "Bağlı fıçılar: %s",
+	"block.yabba.antibarrel": "Anti-Fıçı",
+	"block.yabba.antibarrel.tooltip": "Yığınlanamayan bir çok eşyayı depolar.",
+	"block.yabba.antibarrel.items": "%s eşya, %s/%s tür"
 }

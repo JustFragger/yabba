@@ -44,6 +44,7 @@ import net.neoforged.neoforge.gametest.PrefixGameTestTemplate;
 
 import java.util.Arrays;
 import java.util.List;
+import java.util.Optional;
 
 @GameTestHolder(Yabba.MOD_ID)
 @PrefixGameTestTemplate(false)
@@ -177,7 +178,7 @@ public class SettingsTests
 	public static void settingsSurviveTheNetwork(GameTestHelper helper)
 	{
 		FriendlyByteBuf buf = new FriendlyByteBuf(Unpooled.buffer());
-		SetBarrelSettingsPayload payload = new SetBarrelSettingsPayload(BlockPos.ZERO, CHANGED);
+		SetBarrelSettingsPayload payload = new SetBarrelSettingsPayload(BlockPos.ZERO, Optional.of(POS), CHANGED);
 		SetBarrelSettingsPayload.STREAM_CODEC.encode(buf, payload);
 		helper.assertValueEqual(SetBarrelSettingsPayload.STREAM_CODEC.decode(buf), payload, "decoded payload");
 		helper.assertValueEqual(redstone(RedstoneMode.EQUAL, -5).redstoneCount(), 0, "negative count");
@@ -209,7 +210,7 @@ public class SettingsTests
 	public static void onlyNearbyPlayersChangeSettings(GameTestHelper helper)
 	{
 		ItemBarrelBlockEntity barrel = placeBarrel(helper);
-		SetBarrelSettingsPayload payload = new SetBarrelSettingsPayload(barrel.getBlockPos(), CHANGED);
+		SetBarrelSettingsPayload payload = new SetBarrelSettingsPayload(barrel.getBlockPos(), Optional.empty(), CHANGED);
 		Player player = helper.makeMockPlayer(GameType.SURVIVAL);
 		Vec3 pos = Vec3.atCenterOf(barrel.getBlockPos());
 
@@ -226,7 +227,7 @@ public class SettingsTests
 		payload.handle(player);
 		helper.assertValueEqual(barrel.getSettings(), CHANGED, "settings changed nearby");
 
-		new SetBarrelSettingsPayload(barrel.getBlockPos().above(), CHANGED).handle(player); // Not a barrel, must not crash
+		new SetBarrelSettingsPayload(barrel.getBlockPos().above(), Optional.empty(), CHANGED).handle(player); // Not a barrel, must not crash
 		helper.succeed();
 	}
 

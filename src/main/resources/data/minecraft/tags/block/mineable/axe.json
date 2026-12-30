@@ -1,6 +1,7 @@
 {
 	"values": [
 		"yabba:item_barrel",
-		"yabba:decorative_block"
+		"yabba:decorative_block",
+		"yabba:item_barrel_connector"
 	]
 }

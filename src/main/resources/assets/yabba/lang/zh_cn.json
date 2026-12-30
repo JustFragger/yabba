@@ -43,5 +43,10 @@
 	"barrel_config.hopper.down": "下方输出",
 	"barrel_config.hopper.collect": "允许传输",
 	"barrel_config.redstone.mode": "模式",
-	"barrel_config.redstone.count": "数量"
+	"barrel_config.redstone.count": "数量",
+	"block.yabba.item_barrel_connector": "储物桶连接器",
+	"block.yabba.item_barrel_connector.connected": "已连接 %s 个桶",
+	"block.yabba.antibarrel": "奇异桶",
+	"block.yabba.antibarrel.tooltip": "储存大量不可堆叠物品",
+	"block.yabba.antibarrel.items": "%s 个物品, %s/%s 种种类"
 }

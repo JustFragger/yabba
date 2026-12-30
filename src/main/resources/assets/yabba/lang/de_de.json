@@ -44,5 +44,10 @@
 	"barrel_config.hopper.down": "Unten",
 	"barrel_config.hopper.collect": "Sammeln",
 	"barrel_config.redstone.mode": "Modus",
-	"barrel_config.redstone.count": "Anzahl"
+	"barrel_config.redstone.count": "Anzahl",
+	"block.yabba.item_barrel_connector": "Item-Fassverbinden",
+	"block.yabba.item_barrel_connector.connected": "Verbundene Fässer: %s",
+	"block.yabba.antibarrel": "AntiFass",
+	"block.yabba.antibarrel.tooltip": "Kann eine große Menge nicht stapelbarer Items lagern.",
+	"block.yabba.antibarrel.items": "%s Items, %s/%s Arten"
 }

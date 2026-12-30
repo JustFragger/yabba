@@ -1,5 +1,6 @@
 package com.latmod.yabba.block;
 
+import com.latmod.yabba.Yabba;
 import com.latmod.yabba.YabbaRegistry;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.registries.BuiltInRegistries;
@@ -42,11 +43,11 @@ public final class BarrelSkin
 	}
 
 	/**
-	 * All full blocks with a normal model can be used, including ones from other mods.
+	 * All full blocks with a normal model can be used, including ones from other mods but not from this one.
 	 */
 	public static boolean isSelectable(Block block)
 	{
-		if (block instanceof SkinnedBlock || block instanceof InfestedBlock || block.asItem() == Items.AIR)
+		if (BuiltInRegistries.BLOCK.getKey(block).getNamespace().equals(Yabba.MOD_ID) || block instanceof InfestedBlock || block.asItem() == Items.AIR)
 		{
 			return false;
 		}

@@ -1,0 +1,7 @@
+{
+	"variants": {
+		"": {
+			"model": "yabba:block/item_barrel_connector"
+		}
+	}
+}

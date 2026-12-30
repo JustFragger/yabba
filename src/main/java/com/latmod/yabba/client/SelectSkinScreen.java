@@ -29,18 +29,16 @@ class SelectSkinScreen extends Screen
 	private static final int CELL = 20;
 	private static final int GRID_WIDTH = COLUMNS * CELL;
 	private static final int GRID_HEIGHT = ROWS * CELL;
-	private static final int SCROLLBAR_WIDTH = 6;
 
 	private record Entry(ResourceLocation skin, Component name, ItemStack icon, String searchText)
 	{
 	}
 
+	private final RowScroller scroller = new RowScroller(ROWS, CELL);
 	private final List<Entry> allSkins = new ArrayList<>();
 	private List<Entry> shownSkins = allSkins;
 	private EditBox searchBox;
 	private int left, top;
-	private int scrolledRows = 0;
-	private boolean draggingScrollbar = false;
 
 	SelectSkinScreen()
 	{
@@ -59,8 +57,9 @@ class SelectSkinScreen extends Screen
 	@Override
 	protected void init()
 	{
-		left = (width - GRID_WIDTH - SCROLLBAR_WIDTH) / 2;
+		left = (width - GRID_WIDTH - RowScroller.WIDTH) / 2;
 		top = (height - GRID_HEIGHT) / 2 + 12;
+		scroller.setPosition(left + GRID_WIDTH + 2, top);
 
 		String search = searchBox == null ? "" : searchBox.getValue();
 		searchBox = new EditBox(font, left, top - 22, GRID_WIDTH, 16, title);
@@ -76,17 +75,8 @@ class SelectSkinScreen extends Screen
 	{
 		String search = searchBox.getValue().toLowerCase(Locale.ROOT).trim();
 		shownSkins = search.isEmpty() ? allSkins : allSkins.stream().filter(entry -> entry.searchText.contains(search)).toList();
-		scrollTo(0);
-	}
-
-	private int getMaxScroll()
-	{
-		return Math.max(0, Mth.positiveCeilDiv(shownSkins.size(), COLUMNS) - ROWS);
-	}
-
-	private void scrollTo(int row)
-	{
-		scrolledRows = Mth.clamp(row, 0, getMaxScroll());
+		scroller.setRows(Mth.positiveCeilDiv(shownSkins.size(), COLUMNS));
+		scroller.scrollTo(0);
 	}
 
 	private int getIndexAt(double mouseX, double mouseY)
@@ -96,7 +86,7 @@ class SelectSkinScreen extends Screen
 			return -1;
 		}
 
-		int index = ((int) (mouseY - top) / CELL + scrolledRows) * COLUMNS + (int) (mouseX - left) / CELL;
+		int index = ((int) (mouseY - top) / CELL + scroller.getFirstRow()) * COLUMNS + (int) (mouseX - left) / CELL;
 		return index < shownSkins.size() ? index : -1;
 	}
 
@@ -105,11 +95,11 @@ class SelectSkinScreen extends Screen
 	{
 		super.render(graphics, mouseX, mouseY, partialTick);
 		graphics.drawCenteredString(font, title, width / 2, top - 36, 0xFFFFFF);
-		graphics.fill(left - 2, top - 2, left + GRID_WIDTH + SCROLLBAR_WIDTH + 4, top + GRID_HEIGHT + 2, 0xA0000000);
+		graphics.fill(left - 2, top - 2, left + GRID_WIDTH + RowScroller.WIDTH + 4, top + GRID_HEIGHT + 2, 0xA0000000);
 
 		ResourceLocation selected = minecraft.player == null ? BarrelSkin.DEFAULT : BarrelSkin.ofItem(minecraft.player.getMainHandItem());
 		int hovered = getIndexAt(mouseX, mouseY);
-		int first = scrolledRows * COLUMNS;
+		int first = scroller.getFirstRow() * COLUMNS;
 
 		for (int i = first; i < Math.min(first + ROWS * COLUMNS, shownSkins.size()); i++)
 		{
@@ -130,14 +120,7 @@ class SelectSkinScreen extends Screen
 			}
 		}
 
-		if (getMaxScroll() > 0)
-		{
-			int x = left + GRID_WIDTH + 2;
-			int barHeight = Math.max(12, GRID_HEIGHT * ROWS / (ROWS + getMaxScroll()));
-			int y = top + (GRID_HEIGHT - barHeight) * scrolledRows / getMaxScroll();
-			graphics.fill(x, top, x + SCROLLBAR_WIDTH, top + GRID_HEIGHT, 0xFF202020);
-			graphics.fill(x, y, x + SCROLLBAR_WIDTH, y + barHeight, 0xFFA0A0A0);
-		}
+		scroller.render(graphics);
 
 		if (hovered != -1)
 		{
@@ -158,46 +141,25 @@ class SelectSkinScreen extends Screen
 			return true;
 		}
 
-		int scrollbarX = left + GRID_WIDTH + 2;
-
-		if (button == 0 && mouseX >= scrollbarX && mouseX < scrollbarX + SCROLLBAR_WIDTH && mouseY >= top && mouseY < top + GRID_HEIGHT)
-		{
-			draggingScrollbar = true;
-			dragScrollbar(mouseY);
-			return true;
-		}
-
-		return super.mouseClicked(mouseX, mouseY, button);
-	}
-
-	private void dragScrollbar(double mouseY)
-	{
-		scrollTo((int) Math.round((mouseY - top) / GRID_HEIGHT * getMaxScroll()));
+		return scroller.mouseClicked(mouseX, mouseY, button) || super.mouseClicked(mouseX, mouseY, button);
 	}
 
 	@Override
 	public boolean mouseDragged(double mouseX, double mouseY, int button, double dragX, double dragY)
 	{
-		if (draggingScrollbar)
-		{
-			dragScrollbar(mouseY);
-			return true;
-		}
-
-		return super.mouseDragged(mouseX, mouseY, button, dragX, dragY);
+		return scroller.mouseDragged(mouseY) || super.mouseDragged(mouseX, mouseY, button, dragX, dragY);
 	}
 
 	@Override
 	public boolean mouseReleased(double mouseX, double mouseY, int button)
 	{
-		draggingScrollbar = false;
-		return super.mouseReleased(mouseX, mouseY, button);
+		return scroller.mouseReleased() || super.mouseReleased(mouseX, mouseY, button);
 	}
 
 	@Override
 	public boolean mouseScrolled(double mouseX, double mouseY, double scrollX, double scrollY)
 	{
-		scrollTo(scrolledRows - (int) Math.signum(scrollY));
+		scroller.mouseScrolled(scrollY);
 		return true;
 	}
 

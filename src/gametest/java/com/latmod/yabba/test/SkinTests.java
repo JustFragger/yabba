@@ -165,7 +165,7 @@ public class SkinTests
 			helper.assertTrue(BarrelSkin.isSelectable(block), block + " must be selectable");
 		}
 
-		for (Block block : List.of(Blocks.AIR, Blocks.WATER, Blocks.TORCH, Blocks.OAK_SLAB, Blocks.CHEST, Blocks.SHULKER_BOX, Blocks.BARRIER, Blocks.INFESTED_STONE, YabbaRegistry.ITEM_BARREL.get(), YabbaRegistry.DECORATIVE_BLOCK.get()))
+		for (Block block : List.of(Blocks.AIR, Blocks.WATER, Blocks.TORCH, Blocks.OAK_SLAB, Blocks.CHEST, Blocks.SHULKER_BOX, Blocks.BARRIER, Blocks.INFESTED_STONE, YabbaRegistry.ITEM_BARREL.get(), YabbaRegistry.DECORATIVE_BLOCK.get(), YabbaRegistry.ANTIBARREL.get(), YabbaRegistry.ITEM_BARREL_CONNECTOR.get()))
 		{
 			helper.assertFalse(BarrelSkin.isSelectable(block), block + " must not be selectable");
 		}

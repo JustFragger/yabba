@@ -396,10 +396,11 @@ public class ItemBarrelBlockEntity extends SkinnedBlockEntity implements IItemHa
 	@Override
 	public boolean isItemValid(int slot, ItemStack stack)
 	{
-		// Filled barrels are rejected because nesting them would let the saved data grow without limit
+		// Filled barrels and Antibarrels are rejected because nesting them would let the saved data grow without limit
 		return slot == INPUT_SLOT
 				&& !stack.isEmpty()
 				&& !stack.has(YabbaRegistry.BARREL_CONTENTS)
+				&& !stack.has(YabbaRegistry.ANTIBARREL_CONTENTS)
 				&& !YabbaConfig.isInputBlacklisted(stack)
 				&& (storedItem.isEmpty() || ItemStack.isSameItemSameComponents(storedItem, stack));
 	}

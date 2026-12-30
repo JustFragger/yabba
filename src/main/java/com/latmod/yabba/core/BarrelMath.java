@@ -34,6 +34,26 @@ public final class BarrelMath
 	}
 
 	/**
+	 * Shortens large counts to four digits at most, for example 1.23K or 45.6M.
+	 */
+	public static String formatShort(int count)
+	{
+		if (count < 1000)
+		{
+			return Integer.toString(count);
+		}
+
+		int unit = count >= 1000000000 ? 1000000000 : count >= 1000000 ? 1000000 : 1000;
+		char suffix = unit == 1000 ? 'K' : unit == 1000000 ? 'M' : 'B';
+		int whole = count / unit;
+		int hundredths = count % unit / (unit / 100);
+
+		// Cut off instead of rounded, so that it never shows more than there is
+		String text = whole >= 100 ? "" + whole : whole >= 10 ? whole + "." + hundredths / 10 : whole + "." + hundredths / 10 + hundredths % 10;
+		return text + suffix;
+	}
+
+	/**
 	 * Formats the count as stacks, for example 3x64+10.
 	 */
 	public static String formatCount(int count, int maxStackSize)

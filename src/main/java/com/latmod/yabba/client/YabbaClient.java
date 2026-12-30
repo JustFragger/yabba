@@ -20,7 +20,9 @@ import net.neoforged.fml.config.ModConfig;
 import net.neoforged.neoforge.client.event.EntityRenderersEvent;
 import net.neoforged.neoforge.client.event.ModelEvent;
 import net.neoforged.neoforge.client.event.RegisterColorHandlersEvent;
+import net.neoforged.neoforge.client.event.RegisterMenuScreensEvent;
 
+import java.util.ArrayList;
 import java.util.List;
 
 /**
@@ -33,6 +35,7 @@ public class YabbaClient
 	{
 		container.registerConfig(ModConfig.Type.CLIENT, YabbaClientConfig.SPEC);
 		modBus.addListener(YabbaClient::registerRenderers);
+		modBus.addListener(YabbaClient::registerScreens);
 		modBus.addListener(YabbaClient::replaceModels);
 		modBus.addListener(YabbaClient::registerBlockColors);
 		modBus.addListener(YabbaClient::registerItemColors);
@@ -56,6 +59,28 @@ public class YabbaClient
 		{
 			minecraft.setScreen(new BarrelSettingsScreen(barrel));
 		}
+	}
+
+	public static void openConnectorScreen(BlockPos pos, List<BlockPos> positions)
+	{
+		Minecraft minecraft = Minecraft.getInstance();
+		List<ItemBarrelBlockEntity> barrels = new ArrayList<>();
+
+		for (BlockPos barrelPos : positions)
+		{
+			// Barrels that are too far away aren't known to the client
+			if (minecraft.level != null && minecraft.level.getBlockEntity(barrelPos) instanceof ItemBarrelBlockEntity barrel)
+			{
+				barrels.add(barrel);
+			}
+		}
+
+		minecraft.setScreen(new ConnectorScreen(pos, barrels));
+	}
+
+	private static void registerScreens(RegisterMenuScreensEvent event)
+	{
+		event.register(YabbaRegistry.ANTIBARREL_MENU.get(), AntibarrelScreen::new);
 	}
 
 	private static void registerRenderers(EntityRenderersEvent.RegisterRenderers event)

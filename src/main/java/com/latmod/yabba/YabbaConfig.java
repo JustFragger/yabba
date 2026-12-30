@@ -19,6 +19,8 @@ public final class YabbaConfig
 	public static final ModConfigSpec SPEC;
 	public static final ModConfigSpec.BooleanValue SNEAK_LEFT_CLICK_EXTRACTS_STACK;
 	public static final ModConfigSpec.BooleanValue TRANSFORM_STAR_TO_CREATIVE;
+	public static final ModConfigSpec.IntValue ANTIBARREL_CAPACITY;
+	public static final ModConfigSpec.IntValue ANTIBARREL_ITEMS_PER_TYPE;
 	private static final ModConfigSpec.ConfigValue<List<? extends String>> BARREL_INPUT_BLACKLIST;
 	private static final ModConfigSpec.ConfigValue<List<? extends String>> BARREL_CREATIVE_BLACKLIST;
 	private static final Map<Tier, ModConfigSpec.IntValue> MAX_ITEM_STACKS = new EnumMap<>(Tier.class);
@@ -31,6 +33,12 @@ public final class YabbaConfig
 		SNEAK_LEFT_CLICK_EXTRACTS_STACK = builder
 				.comment("false to inverse normal behaviour - sneak-click will give you a single item, normal-click will give a stack of items.")
 				.define("sneak_left_click_extracts_stack", true);
+		ANTIBARREL_CAPACITY = builder
+				.comment("How many types of items an Antibarrel can hold.")
+				.defineInRange("antibarrel_capacity", 1024, 1, 32768);
+		ANTIBARREL_ITEMS_PER_TYPE = builder
+				.comment("How many items of each type an Antibarrel can hold.")
+				.defineInRange("antibarrel_items_per_type", Integer.MAX_VALUE, 1, Integer.MAX_VALUE);
 		BARREL_INPUT_BLACKLIST = builder
 				.comment("Item IDs that are blacklisted from insertion in barrels.")
 				.defineListAllowEmpty("barrel_input_blacklist", List.of(), () -> "", YabbaConfig::isItemId);
