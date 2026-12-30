@@ -1,6 +1,6 @@
 # YABBA [![](http://cf.way2muchnoise.eu/yabba.svg) ![](https://cf.way2muchnoise.eu/packs/yabba.svg) ![](http://cf.way2muchnoise.eu/versions/yabba.svg)](https://www.curseforge.com/minecraft/mc-mods/yabba)
 
-Unofficial NeoForge 1.21.1 port of YABBA by LatvianModder. Work in progress: the Item Barrel, its upgrades, the barrel settings, the hammer, the painter, the wrench, the Decorative Block, the Antibarrel and the barrel connector are ported so far. Barrels from 1.12.2 worlds are not converted.
+Unofficial NeoForge 1.21.1 port of YABBA by LatvianModder. It has the Item Barrel with its upgrades and settings, the hammer, the painter, the wrench, the Decorative Block, the Antibarrel and the barrel connector. JEI is supported but not required. This is an alpha version, so make a backup of your world first. Barrels from 1.12.2 worlds are not converted.
 
 ## Development
 

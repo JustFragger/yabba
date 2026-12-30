@@ -59,6 +59,27 @@ neoForge {
 	}
 }
 
+repositories {
+	exclusiveContent {
+		forRepository {
+			maven {
+				name = 'JEI'
+				url = 'https://maven.blamejared.com'
+			}
+		}
+		filter {
+			includeGroup 'mezz.jei'
+			includeGroup 'net.mezzdev.config'
+		}
+	}
+}
+
+dependencies {
+	// JEI is optional for players, but always there in development
+	compileOnly "mezz.jei:jei-${minecraft_version}-neoforge-api:${jei_version}"
+	runtimeOnly "mezz.jei:jei-${minecraft_version}-neoforge:${jei_version}"
+}
+
 def generateModMetadata = tasks.register('generateModMetadata', ProcessResources) {
 	def props = [
 			minecraft_version_range: minecraft_version_range,

@@ -8,6 +8,7 @@ import com.latmod.yabba.net.AntibarrelClickPayload;
 import net.minecraft.ChatFormatting;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
+import net.minecraft.client.renderer.Rect2i;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
@@ -20,6 +21,7 @@ import javax.annotation.Nullable;
 import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.List;
+import java.util.Optional;
 
 /**
  * @author LatvianModder
@@ -87,10 +89,28 @@ class AntibarrelScreen extends AbstractContainerScreen<AntibarrelMenu>
 			return null;
 		}
 
-		int column = Math.min((int) (mouseX - leftPos - GRID_LEFT) / CELL, COLUMNS - 1);
-		int row = Math.min((int) (mouseY - topPos - GRID_TOP) / CELL, ROWS - 1);
-		int index = (row + scroller.getFirstRow()) * COLUMNS + column;
+		int index = (getRow(mouseY) + scroller.getFirstRow()) * COLUMNS + getColumn(mouseX);
 		return index < entries.size() ? entries.get(index) : null;
+	}
+
+	private int getColumn(double mouseX)
+	{
+		return (int) (mouseX - leftPos - GRID_LEFT) / CELL;
+	}
+
+	private int getRow(double mouseY)
+	{
+		return (int) (mouseY - topPos - GRID_TOP) / CELL;
+	}
+
+	Optional<ItemStack> getItemAt(double mouseX, double mouseY)
+	{
+		return Optional.ofNullable(getEntryAt(mouseX, mouseY)).map(AntibarrelContents.Entry::item);
+	}
+
+	Rect2i getCellAt(double mouseX, double mouseY)
+	{
+		return new Rect2i(leftPos + GRID_LEFT + 1 + getColumn(mouseX) * CELL, topPos + GRID_TOP + 1 + getRow(mouseY) * CELL, 16, 16);
 	}
 
 	@Override
