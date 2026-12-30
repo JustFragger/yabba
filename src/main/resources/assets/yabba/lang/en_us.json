@@ -26,5 +26,9 @@
 	"yabba.upgrade.error.higher_tier": "This barrel already has a higher tier",
 	"yabba.upgrade.error.missing_tier": "This barrel needs the %s tier first",
 	"yabba.upgrade.error.empty": "Put an item in the barrel first",
-	"yabba.upgrade.error.blacklisted": "This item can't be used in a creative barrel"
+	"yabba.upgrade.error.blacklisted": "This item can't be used in a creative barrel",
+	"item.yabba.upgrade_redstone_out": "Redstone Output",
+	"item.yabba.upgrade_hopper": "Hopper",
+	"item.yabba.upgrade_pickup": "Collect Pickups",
+	"item.yabba.upgrade_smelting": "Item Smelting"
 }

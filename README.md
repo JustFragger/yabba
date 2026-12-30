@@ -1,6 +1,6 @@
 # YABBA [![](http://cf.way2muchnoise.eu/yabba.svg) ![](https://cf.way2muchnoise.eu/packs/yabba.svg) ![](http://cf.way2muchnoise.eu/versions/yabba.svg)](https://www.curseforge.com/minecraft/mc-mods/yabba)
 
-Unofficial NeoForge 1.21.1 port of YABBA by LatvianModder. Work in progress: only the Item Barrel and its tier, creative, void and obsidian shell upgrades are ported so far. Barrels from 1.12.2 worlds are not converted.
+Unofficial NeoForge 1.21.1 port of YABBA by LatvianModder. Work in progress: only the Item Barrel and its upgrades are ported so far, without settings for them. Barrels from 1.12.2 worlds are not converted.
 
 ## Development
 

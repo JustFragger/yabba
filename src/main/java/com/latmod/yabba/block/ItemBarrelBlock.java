@@ -7,9 +7,13 @@ import com.mojang.serialization.MapCodec;
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
+import net.minecraft.core.particles.ParticleOptions;
+import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.network.chat.Component;
+import net.minecraft.util.RandomSource;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.ItemInteractionResult;
+import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
@@ -25,12 +29,15 @@ import net.minecraft.world.level.block.Mirror;
 import net.minecraft.world.level.block.RenderShape;
 import net.minecraft.world.level.block.Rotation;
 import net.minecraft.world.level.block.entity.BlockEntity;
+import net.minecraft.world.level.block.entity.BlockEntityTicker;
+import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.StateDefinition;
 import net.minecraft.world.level.block.state.properties.DirectionProperty;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.HitResult;
 
+import javax.annotation.Nullable;
 import java.util.List;
 
 /**
@@ -190,6 +197,71 @@ public class ItemBarrelBlock extends BaseEntityBlock
 				tooltip.add(Component.literal("> ").append(upgrade.getHoverName().copy().withStyle(ChatFormatting.YELLOW)));
 			}
 		}
+	}
+
+	@Nullable
+	@Override
+	public <T extends BlockEntity> BlockEntityTicker<T> getTicker(Level level, BlockState state, BlockEntityType<T> type)
+	{
+		return level.isClientSide ? null : createTickerHelper(type, YabbaRegistry.ITEM_BARREL_ENTITY.get(), ItemBarrelBlockEntity::serverTick);
+	}
+
+	@Override
+	public void setPlacedBy(Level level, BlockPos pos, BlockState state, @Nullable LivingEntity placer, ItemStack stack)
+	{
+		super.setPlacedBy(level, pos, state, placer, stack);
+
+		// The contents are only restored after neighbors were told about the new block
+		if (!level.isClientSide && level.getBlockEntity(pos) instanceof ItemBarrelBlockEntity barrel)
+		{
+			barrel.updateRedstoneConnection();
+		}
+	}
+
+	// Redstone comes out of the back. The direction points from the neighbor to the barrel, so there it equals the facing.
+
+	@Override
+	protected boolean isSignalSource(BlockState state)
+	{
+		return true;
+	}
+
+	@Override
+	protected int getSignal(BlockState state, BlockGetter level, BlockPos pos, Direction direction)
+	{
+		return direction == state.getValue(FACING) && level.getBlockEntity(pos) instanceof ItemBarrelBlockEntity barrel ? barrel.getSignal() : 0;
+	}
+
+	@Override
+	public boolean canConnectRedstone(BlockState state, BlockGetter level, BlockPos pos, @Nullable Direction direction)
+	{
+		return direction == state.getValue(FACING) && level.getBlockEntity(pos) instanceof ItemBarrelBlockEntity barrel && barrel.hasUpgrade(YabbaRegistry.UPGRADE_REDSTONE_OUT);
+	}
+
+	@Override
+	public void animateTick(BlockState state, Level level, BlockPos pos, RandomSource random)
+	{
+		if (!(level.getBlockEntity(pos) instanceof ItemBarrelBlockEntity barrel) || !barrel.hasUpgrade(YabbaRegistry.UPGRADE_SMELTING))
+		{
+			return;
+		}
+
+		for (Direction side : Direction.Plane.HORIZONTAL)
+		{
+			for (int i = 0; i < 2; i++)
+			{
+				addSideParticle(level, pos, side, random, ParticleTypes.FLAME, 1D);
+				addSideParticle(level, pos, side, random, ParticleTypes.SMOKE, 0.3D);
+			}
+		}
+	}
+
+	private static void addSideParticle(Level level, BlockPos pos, Direction side, RandomSource random, ParticleOptions particle, double maxHeight)
+	{
+		double along = random.nextDouble() - 0.5D;
+		double x = pos.getX() + 0.5D + side.getStepX() * 0.5D + side.getStepZ() * along;
+		double z = pos.getZ() + 0.5D + side.getStepZ() * 0.5D + side.getStepX() * along;
+		level.addParticle(particle, x, pos.getY() + random.nextDouble() * maxHeight, z, 0D, 0D, 0D);
 	}
 
 	@Override

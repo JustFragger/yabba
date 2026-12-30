@@ -1,0 +1,124 @@
+package com.latmod.yabba.block;
+
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
+import net.minecraft.world.entity.item.ItemEntity;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.crafting.RecipeType;
+import net.minecraft.world.item.crafting.SingleRecipeInput;
+import net.minecraft.world.level.Level;
+import net.minecraft.world.level.block.Block;
+import net.neoforged.neoforge.capabilities.Capabilities;
+import net.neoforged.neoforge.items.IItemHandler;
+import net.neoforged.neoforge.items.ItemHandlerHelper;
+
+/**
+ * What the hopper and smelting upgrades do each time their timer runs out.
+ */
+final class UpgradeActions
+{
+	private UpgradeActions()
+	{
+	}
+
+	static void moveItems(ItemBarrelBlockEntity barrel, Level level)
+	{
+		BlockPos pos = barrel.getBlockPos();
+		int amount = barrel.getTier().getHopperSpeed();
+		IItemHandler below = level.getCapability(Capabilities.ItemHandler.BLOCK, pos.below(), Direction.UP);
+
+		if (below != null)
+		{
+			push(barrel, below, amount);
+		}
+
+		IItemHandler above = level.getCapability(Capabilities.ItemHandler.BLOCK, pos.above(), Direction.DOWN);
+
+		if (above != null)
+		{
+			pull(barrel, above, level, amount);
+		}
+	}
+
+	private static void push(ItemBarrelBlockEntity barrel, IItemHandler target, int amount)
+	{
+		while (amount > 0)
+		{
+			ItemStack offered = barrel.extractItem(ItemBarrelBlockEntity.OUTPUT_SLOT, amount, true);
+			int offeredCount = offered.getCount();
+			int moved = offeredCount - ItemHandlerHelper.insertItemStacked(target, offered, false).getCount();
+
+			if (moved <= 0)
+			{
+				return;
+			}
+
+			barrel.extractItem(ItemBarrelBlockEntity.OUTPUT_SLOT, moved, false);
+			amount -= moved;
+		}
+	}
+
+	private static void pull(ItemBarrelBlockEntity barrel, IItemHandler source, Level level, int amount)
+	{
+		for (int slot = 0; slot < source.getSlots(); slot++)
+		{
+			while (amount > 0)
+			{
+				// Only takes what fits, so that a void upgrade doesn't drain and destroy the source
+				int accepted = barrel.getAcceptedAmount(source.extractItem(slot, amount, true));
+
+				if (accepted <= 0)
+				{
+					break;
+				}
+
+				ItemStack taken = source.extractItem(slot, accepted, false);
+
+				if (taken.isEmpty())
+				{
+					break;
+				}
+
+				amount -= taken.getCount();
+				ItemStack rest = barrel.insertItem(ItemBarrelBlockEntity.INPUT_SLOT, taken, false);
+
+				if (!rest.isEmpty())
+				{
+					// Only happens if the source gave something else than it promised
+					Block.popResource(level, barrel.getBlockPos(), rest);
+				}
+			}
+		}
+	}
+
+	static void smelt(ItemBarrelBlockEntity barrel, Level level)
+	{
+		ItemStack input = barrel.extractItem(ItemBarrelBlockEntity.OUTPUT_SLOT, 1, true);
+
+		if (input.isEmpty())
+		{
+			return;
+		}
+
+		SingleRecipeInput recipeInput = new SingleRecipeInput(input);
+		ItemStack result = level.getRecipeManager().getRecipeFor(RecipeType.SMELTING, recipeInput, level)
+				.map(recipe -> recipe.value().assemble(recipeInput, level.registryAccess()))
+				.orElse(ItemStack.EMPTY);
+
+		if (result.isEmpty())
+		{
+			return;
+		}
+
+		barrel.extractItem(ItemBarrelBlockEntity.OUTPUT_SLOT, 1, false);
+
+		Direction front = barrel.getBlockState().getValue(ItemBarrelBlock.FACING);
+		BlockPos pos = barrel.getBlockPos();
+		double x = pos.getX() + 0.5D + front.getStepX() * 0.63D;
+		double y = pos.getY() + 0.8D;
+		double z = pos.getZ() + 0.5D + front.getStepZ() * 0.63D;
+		ItemEntity entity = new ItemEntity(level, x, y, z, result.copy(), front.getStepX() * 0.1D, 0D, front.getStepZ() * 0.1D);
+		entity.setPickUpDelay(3);
+		level.addFreshEntity(entity);
+	}
+}

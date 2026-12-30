@@ -19,5 +19,8 @@
 	"yabba.tier.wood": "木",
 	"yabba.tier.iron": "铁",
 	"yabba.tier.gold": "金",
-	"yabba.tier.diamond": "钻石"
+	"yabba.tier.diamond": "钻石",
+	"item.yabba.upgrade_redstone_out": "红石信号升级",
+	"item.yabba.upgrade_hopper": "漏斗升级",
+	"item.yabba.upgrade_pickup": "收集物品升级"
 }

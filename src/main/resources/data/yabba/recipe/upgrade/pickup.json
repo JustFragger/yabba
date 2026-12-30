@@ -1,0 +1,17 @@
+{
+	"type": "minecraft:crafting_shapeless",
+	"category": "misc",
+	"group": "yabba:upgrade_pickup",
+	"ingredients": [
+		{
+			"item": "yabba:upgrade_blank"
+		},
+		{
+			"tag": "c:slimeballs"
+		}
+	],
+	"result": {
+		"id": "yabba:upgrade_pickup",
+		"count": 1
+	}
+}

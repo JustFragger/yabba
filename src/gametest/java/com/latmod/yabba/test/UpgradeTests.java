@@ -219,6 +219,10 @@ public class UpgradeTests
 		assertCrafts(helper, YabbaRegistry.UPGRADE_STAR_TIER, 1, 3, a, e, a, e, b, e, a, e, a);
 		assertCrafts(helper, YabbaRegistry.UPGRADE_OBSIDIAN_SHELL, 1, 2, b, Items.OBSIDIAN);
 		assertCrafts(helper, YabbaRegistry.UPGRADE_VOID, 1, 2, b, Items.COBBLESTONE);
+		assertCrafts(helper, YabbaRegistry.UPGRADE_HOPPER, 1, 2, b, Items.HOPPER);
+		assertCrafts(helper, YabbaRegistry.UPGRADE_REDSTONE_OUT, 1, 2, b, Items.REDSTONE_TORCH);
+		assertCrafts(helper, YabbaRegistry.UPGRADE_PICKUP, 1, 2, b, Items.SLIME_BALL);
+		assertCrafts(helper, YabbaRegistry.UPGRADE_SMELTING, 1, 3, b, Items.FURNACE, Items.FIRE_CHARGE);
 		helper.succeed();
 	}
 }

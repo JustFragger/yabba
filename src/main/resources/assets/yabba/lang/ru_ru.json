@@ -20,5 +20,8 @@
 	"yabba.tier.iron": "Железо",
 	"yabba.tier.gold": "Золото",
 	"yabba.tier.diamond": "Алмаз",
-	"yabba.tier.star": "Звезда"
+	"yabba.tier.star": "Звезда",
+	"item.yabba.upgrade_redstone_out": "Выход красного камня",
+	"item.yabba.upgrade_hopper": "Воронка",
+	"item.yabba.upgrade_pickup": "Сборщик поднятого"
 }

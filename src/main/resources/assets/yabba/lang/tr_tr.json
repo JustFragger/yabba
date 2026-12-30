@@ -19,5 +19,8 @@
 	"yabba.tier.wood": "Wood",
 	"yabba.tier.iron": "Iron",
 	"yabba.tier.gold": "Gold",
-	"yabba.tier.diamond": "Diamond"
+	"yabba.tier.diamond": "Diamond",
+	"item.yabba.upgrade_redstone_out": "Kızıltaş Çıkışı",
+	"item.yabba.upgrade_hopper": "Huni",
+	"item.yabba.upgrade_pickup": "Eşyaları Toplayıcı"
 }

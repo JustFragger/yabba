@@ -38,7 +38,8 @@ public final class YabbaRegistry
 			.mapColor(MapColor.WOOD)
 			.strength(2F, 8F)
 			.sound(SoundType.WOOD)
-			.noOcclusion());
+			.noOcclusion()
+			.isRedstoneConductor((state, level, pos) -> false)); // Also lets chests open below barrels
 
 	public static final DeferredItem<BlockItem> ITEM_BARREL_ITEM = ITEMS.registerSimpleBlockItem(ITEM_BARREL);
 
@@ -50,6 +51,10 @@ public final class YabbaRegistry
 	public static final DeferredItem<CreativeUpgradeItem> UPGRADE_CREATIVE = ITEMS.registerItem("upgrade_creative", CreativeUpgradeItem::new);
 	public static final DeferredItem<UpgradeItem> UPGRADE_OBSIDIAN_SHELL = ITEMS.registerItem("upgrade_obsidian_shell", UpgradeItem::new);
 	public static final DeferredItem<UpgradeItem> UPGRADE_VOID = ITEMS.registerItem("upgrade_void", UpgradeItem::new);
+	public static final DeferredItem<UpgradeItem> UPGRADE_HOPPER = ITEMS.registerItem("upgrade_hopper", UpgradeItem::new);
+	public static final DeferredItem<UpgradeItem> UPGRADE_REDSTONE_OUT = ITEMS.registerItem("upgrade_redstone_out", UpgradeItem::new);
+	public static final DeferredItem<UpgradeItem> UPGRADE_PICKUP = ITEMS.registerItem("upgrade_pickup", UpgradeItem::new);
+	public static final DeferredItem<UpgradeItem> UPGRADE_SMELTING = ITEMS.registerItem("upgrade_smelting", UpgradeItem::new);
 
 	public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<ItemBarrelBlockEntity>> ITEM_BARREL_ENTITY = BLOCK_ENTITIES.register("item_barrel",
 			() -> BlockEntityType.Builder.of(ItemBarrelBlockEntity::new, ITEM_BARREL.get()).build(null));

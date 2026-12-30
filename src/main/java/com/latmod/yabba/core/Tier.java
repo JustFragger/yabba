@@ -29,6 +29,14 @@ public enum Tier
 	}
 
 	/**
+	 * How many items the hopper upgrade moves at once.
+	 */
+	public int getHopperSpeed()
+	{
+		return 1 << ordinal();
+	}
+
+	/**
 	 * Tiers have to be installed one after another, except for star, which can go on any barrel.
 	 */
 	public boolean canUpgradeFrom(Tier current)

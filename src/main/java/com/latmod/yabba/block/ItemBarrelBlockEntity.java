@@ -21,6 +21,7 @@ import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.ItemLike;
+import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
@@ -41,11 +42,17 @@ public class ItemBarrelBlockEntity extends BlockEntity implements IItemHandler
 	public static final int INPUT_SLOT = 0;
 	public static final int OUTPUT_SLOT = 1;
 
+	private static final int HOPPER_INTERVAL = 9;
+	private static final int SMELT_INTERVAL = 401;
+
 	/** Stack size is always 1, or the stack is empty when nothing is stored. */
 	private ItemStack storedItem = ItemStack.EMPTY;
 	private int count = 0;
 	private List<ItemStack> upgrades = List.of();
 	long lastClick = -1000L;
+	private int hopperTimer = 0;
+	private int smeltTimer = 0;
+	private int lastSignal = 0;
 
 	public ItemBarrelBlockEntity(BlockPos pos, BlockState state)
 	{
@@ -146,6 +153,7 @@ public class ItemBarrelBlockEntity extends BlockEntity implements IItemHandler
 			setUpgrades(list);
 			stack.consume(1, player);
 			contentsChanged();
+			updateRedstoneConnection();
 		}
 
 		return error;
@@ -175,6 +183,54 @@ public class ItemBarrelBlockEntity extends BlockEntity implements IItemHandler
 		}
 	}
 
+	static void serverTick(Level level, BlockPos pos, BlockState state, ItemBarrelBlockEntity barrel)
+	{
+		if (barrel.upgrades.isEmpty())
+		{
+			return;
+		}
+
+		if (barrel.hasUpgrade(YabbaRegistry.UPGRADE_HOPPER) && ++barrel.hopperTimer >= HOPPER_INTERVAL)
+		{
+			barrel.hopperTimer = 0;
+			UpgradeActions.moveItems(barrel, level);
+		}
+
+		if (barrel.hasUpgrade(YabbaRegistry.UPGRADE_SMELTING) && ++barrel.smeltTimer >= SMELT_INTERVAL)
+		{
+			barrel.smeltTimer = 0;
+			UpgradeActions.smelt(barrel, level);
+		}
+	}
+
+	/**
+	 * The redstone upgrade gives a signal while the barrel isn't empty.
+	 */
+	int getSignal()
+	{
+		return count > 0 && hasUpgrade(YabbaRegistry.UPGRADE_REDSTONE_OUT) ? 15 : 0;
+	}
+
+	private void updateSignal()
+	{
+		int signal = getSignal();
+
+		if (signal != lastSignal)
+		{
+			lastSignal = signal;
+			level.updateNeighborsAt(worldPosition, getBlockState().getBlock());
+		}
+	}
+
+	/**
+	 * Lets redstone wire connect or disconnect after the upgrades changed.
+	 */
+	void updateRedstoneConnection()
+	{
+		getBlockState().updateNeighbourShapes(level, worldPosition, Block.UPDATE_ALL);
+		updateSignal();
+	}
+
 	private void contentsChanged()
 	{
 		setChanged();
@@ -183,6 +239,7 @@ public class ItemBarrelBlockEntity extends BlockEntity implements IItemHandler
 		{
 			// The game sends this once per tick at most, no matter how often the contents change
 			level.sendBlockUpdated(worldPosition, getBlockState(), getBlockState(), Block.UPDATE_CLIENTS);
+			updateSignal();
 		}
 	}
 
@@ -217,6 +274,11 @@ public class ItemBarrelBlockEntity extends BlockEntity implements IItemHandler
 			upgrades.forEach(stack -> list.add(stack.save(registries)));
 			tag.put("Upgrades", list);
 		}
+
+		if (smeltTimer > 0)
+		{
+			tag.putInt("SmeltTimer", smeltTimer);
+		}
 	}
 
 	@Override
@@ -234,6 +296,8 @@ public class ItemBarrelBlockEntity extends BlockEntity implements IItemHandler
 		}
 
 		setUpgrades(list);
+		smeltTimer = tag.getInt("SmeltTimer");
+		lastSignal = getSignal();
 	}
 
 	@Override
@@ -279,6 +343,7 @@ public class ItemBarrelBlockEntity extends BlockEntity implements IItemHandler
 		tag.remove("Item");
 		tag.remove("Count");
 		tag.remove("Upgrades");
+		tag.remove("SmeltTimer");
 	}
 
 	@Override
@@ -313,6 +378,19 @@ public class ItemBarrelBlockEntity extends BlockEntity implements IItemHandler
 				&& !stack.has(YabbaRegistry.BARREL_CONTENTS)
 				&& !YabbaConfig.isInputBlacklisted(stack)
 				&& (storedItem.isEmpty() || ItemStack.isSameItemSameComponents(storedItem, stack));
+	}
+
+	/**
+	 * How much of the stack would be stored. Unlike insertItem, this doesn't count items destroyed by the void upgrade.
+	 */
+	int getAcceptedAmount(ItemStack stack)
+	{
+		if (!isItemValid(INPUT_SLOT, stack))
+		{
+			return 0;
+		}
+
+		return isCreative() ? stack.getCount() : BarrelMath.insertAmount(count, getCapacity(stack), stack.getCount());
 	}
 
 	@Override

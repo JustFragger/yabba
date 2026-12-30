@@ -19,5 +19,8 @@
 	"yabba.tier.wood": "Holz",
 	"yabba.tier.iron": "Eisen",
 	"yabba.tier.gold": "Gold",
-	"yabba.tier.diamond": "Diamant"
+	"yabba.tier.diamond": "Diamant",
+	"item.yabba.upgrade_redstone_out": "Redstone-Output",
+	"item.yabba.upgrade_hopper": "Trichter",
+	"item.yabba.upgrade_pickup": "Pickups aufsammeln"
 }

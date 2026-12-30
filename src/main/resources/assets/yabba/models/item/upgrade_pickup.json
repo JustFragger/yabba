@@ -1,0 +1,7 @@
+{
+	"parent": "minecraft:item/generated",
+	"textures": {
+		"layer0": "yabba:item/upgrade/empty",
+		"layer1": "yabba:item/upgrade/pickup"
+	}
+}
