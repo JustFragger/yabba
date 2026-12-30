@@ -64,7 +64,7 @@ class SelectShapeScreen extends Screen
 			super(x, y, BUTTON_SIZE, BUTTON_SIZE, shape.getDisplayName());
 			this.shape = shape;
 			icon = new ItemStack(YabbaRegistry.ITEM_BARREL_ITEM.get());
-			shape.applyToBarrelItem(icon);
+			shape.applyToItem(icon);
 			setTooltip(Tooltip.create(shape.getDisplayName()));
 		}
 

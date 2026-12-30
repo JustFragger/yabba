@@ -32,5 +32,8 @@
 	"yabba.yabba_model.block": "方块",
 	"yabba.yabba_model.block_window": "带窗方块",
 	"yabba.yabba_model.block_borders": "带窗有边框方块",
-	"yabba.yabba_model.crate": "箱子"
+	"yabba.yabba_model.crate": "箱子",
+	"item.yabba.painter": "桶刷",
+	"lang.yabba.skin": "皮肤: %s",
+	"block.yabba.decorative_block": "装饰方块"
 }

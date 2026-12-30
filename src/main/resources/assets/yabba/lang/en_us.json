@@ -42,5 +42,10 @@
 	"yabba.yabba_model.block_borders": "Bordered Block with Window",
 	"yabba.yabba_model.crate": "Crate",
 	"item.yabba.hammer.select": "Right-click to select a shape",
-	"item.yabba.hammer.apply": "Right-click a barrel to apply it"
+	"item.yabba.hammer.apply": "Right-click a barrel to apply it",
+	"item.yabba.painter": "Barrel Painter",
+	"lang.yabba.skin": "Skin: %s",
+	"block.yabba.decorative_block": "Decorative Block",
+	"item.yabba.painter.select": "Right-click to select a skin",
+	"item.yabba.painter.apply": "Right-click a barrel to apply it"
 }

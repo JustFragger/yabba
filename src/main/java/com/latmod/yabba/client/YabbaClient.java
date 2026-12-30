@@ -2,15 +2,22 @@ package com.latmod.yabba.client;
 
 import com.latmod.yabba.Yabba;
 import com.latmod.yabba.YabbaRegistry;
-import com.latmod.yabba.block.BarrelShape;
+import com.latmod.yabba.block.BarrelSkin;
+import com.latmod.yabba.block.SkinnedBlock;
+import com.latmod.yabba.block.SkinnedBlockEntity;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.renderer.item.ItemProperties;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.client.renderer.block.BlockModelShaper;
+import net.minecraft.client.resources.model.ModelResourceLocation;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.level.block.state.BlockState;
 import net.neoforged.api.distmarker.Dist;
 import net.neoforged.bus.api.IEventBus;
 import net.neoforged.fml.common.Mod;
-import net.neoforged.fml.event.lifecycle.FMLClientSetupEvent;
 import net.neoforged.neoforge.client.event.EntityRenderersEvent;
+import net.neoforged.neoforge.client.event.ModelEvent;
+import net.neoforged.neoforge.client.event.RegisterColorHandlersEvent;
+
+import java.util.List;
 
 /**
  * @author LatvianModder
@@ -21,7 +28,9 @@ public class YabbaClient
 	public YabbaClient(IEventBus modBus)
 	{
 		modBus.addListener(YabbaClient::registerRenderers);
-		modBus.addListener(YabbaClient::setup);
+		modBus.addListener(YabbaClient::replaceModels);
+		modBus.addListener(YabbaClient::registerBlockColors);
+		modBus.addListener(YabbaClient::registerItemColors);
 	}
 
 	public static void openShapeScreen()
@@ -29,15 +38,48 @@ public class YabbaClient
 		Minecraft.getInstance().setScreen(new SelectShapeScreen());
 	}
 
-	private static void setup(FMLClientSetupEvent event)
+	public static void openSkinScreen()
 	{
-		// Used by the item model to look like the selected shape. The values have to match its overrides.
-		event.enqueueWork(() -> ItemProperties.register(YabbaRegistry.ITEM_BARREL_ITEM.get(), ResourceLocation.fromNamespaceAndPath(Yabba.MOD_ID, "shape"),
-				(stack, level, entity, seed) -> BarrelShape.ofBarrelItem(stack).ordinal() / 8F));
+		Minecraft.getInstance().setScreen(new SelectSkinScreen());
 	}
 
 	private static void registerRenderers(EntityRenderersEvent.RegisterRenderers event)
 	{
 		event.registerBlockEntityRenderer(YabbaRegistry.ITEM_BARREL_ENTITY.get(), ItemBarrelRenderer::new);
+	}
+
+	private static void replaceModels(ModelEvent.ModifyBakingResult event)
+	{
+		SkinTextures.Cache textures = new SkinTextures.Cache();
+
+		for (SkinnedBlock block : List.of(YabbaRegistry.ITEM_BARREL.get(), YabbaRegistry.DECORATIVE_BLOCK.get()))
+		{
+			for (BlockState state : block.getStateDefinition().getPossibleStates())
+			{
+				event.getModels().computeIfPresent(BlockModelShaper.stateToModelLocation(state), (id, model) -> new SkinnedModel(model, state, textures));
+			}
+
+			event.getModels().computeIfPresent(ModelResourceLocation.inventory(block.builtInRegistryHolder().key().location()), (id, model) -> new SkinnedItemModel.Selector(model));
+		}
+	}
+
+	// Skins like grass and leaves keep their color
+
+	private static void registerBlockColors(RegisterColorHandlersEvent.Block event)
+	{
+		event.register((state, level, pos, tintIndex) -> {
+			if (level != null && pos != null && level.getBlockEntity(pos) instanceof SkinnedBlockEntity entity)
+			{
+				return event.getBlockColors().getColor(BarrelSkin.getBlock(entity.getSkin()).defaultBlockState(), level, pos, tintIndex);
+			}
+
+			return -1;
+		}, YabbaRegistry.ITEM_BARREL.get(), YabbaRegistry.DECORATIVE_BLOCK.get());
+	}
+
+	private static void registerItemColors(RegisterColorHandlersEvent.Item event)
+	{
+		event.register((stack, tintIndex) -> event.getItemColors().getColor(new ItemStack(BarrelSkin.getBlock(BarrelSkin.ofItem(stack))), tintIndex),
+				YabbaRegistry.ITEM_BARREL.get(), YabbaRegistry.DECORATIVE_BLOCK.get());
 	}
 }

@@ -33,5 +33,8 @@
 	"yabba.yabba_model.block": "Блок",
 	"yabba.yabba_model.block_window": "Блок с окном",
 	"yabba.yabba_model.block_borders": "Обрамленный блок с окном",
-	"yabba.yabba_model.crate": "Ящик"
+	"yabba.yabba_model.crate": "Ящик",
+	"item.yabba.painter": "Окрашиватель для бочек",
+	"lang.yabba.skin": "Оболочка: %s",
+	"block.yabba.decorative_block": "Декоративный блок"
 }

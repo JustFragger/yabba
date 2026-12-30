@@ -100,7 +100,7 @@ public class ShapeTests
 			placeBarrel(helper).insertItem(0, new ItemStack(Items.COBBLESTONE, 10), false);
 			rightClick(helper, player, hammer(shape));
 			ItemStack drop = breakBarrel(helper);
-			helper.assertValueEqual(BarrelShape.ofBarrelItem(drop), shape, "shape of dropped barrel");
+			helper.assertValueEqual(BarrelShape.ofItem(drop), shape, "shape of dropped barrel");
 
 			player.setItemInHand(InteractionHand.MAIN_HAND, drop);
 			BlockPos floor = helper.absolutePos(POS.below());

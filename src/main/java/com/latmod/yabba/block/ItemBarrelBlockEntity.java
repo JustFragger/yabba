@@ -13,9 +13,6 @@ import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.ListTag;
 import net.minecraft.nbt.Tag;
 import net.minecraft.network.chat.Component;
-import net.minecraft.network.protocol.Packet;
-import net.minecraft.network.protocol.game.ClientGamePacketListener;
-import net.minecraft.network.protocol.game.ClientboundBlockEntityDataPacket;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.Item;
@@ -23,7 +20,6 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.ItemLike;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
-import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
 import net.neoforged.neoforge.items.IItemHandler;
 import net.neoforged.neoforge.items.ItemHandlerHelper;
@@ -37,7 +33,7 @@ import java.util.List;
  *
  * @author LatvianModder
  */
-public class ItemBarrelBlockEntity extends BlockEntity implements IItemHandler
+public class ItemBarrelBlockEntity extends SkinnedBlockEntity implements IItemHandler
 {
 	public static final int INPUT_SLOT = 0;
 	public static final int OUTPUT_SLOT = 1;
@@ -233,28 +229,12 @@ public class ItemBarrelBlockEntity extends BlockEntity implements IItemHandler
 
 	private void contentsChanged()
 	{
-		setChanged();
+		dataChanged();
 
 		if (level != null && !level.isClientSide)
 		{
-			// The game sends this once per tick at most, no matter how often the contents change
-			level.sendBlockUpdated(worldPosition, getBlockState(), getBlockState(), Block.UPDATE_CLIENTS);
 			updateSignal();
 		}
-	}
-
-	@Override
-	public CompoundTag getUpdateTag(HolderLookup.Provider registries)
-	{
-		CompoundTag tag = saveCustomOnly(registries);
-		tag.putInt("Count", count); // Clients ignore empty tags, so without this they wouldn't notice an emptied barrel
-		return tag;
-	}
-
-	@Override
-	public Packet<ClientGamePacketListener> getUpdatePacket()
-	{
-		return ClientboundBlockEntityDataPacket.create(this);
 	}
 
 	@Override

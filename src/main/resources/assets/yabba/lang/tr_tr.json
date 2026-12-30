@@ -32,5 +32,8 @@
 	"yabba.yabba_model.block": "Blok",
 	"yabba.yabba_model.block_window": "Pencereli Blok",
 	"yabba.yabba_model.block_borders": "Pencereli ve Kenarlı Blok",
-	"yabba.yabba_model.crate": "Kasa"
+	"yabba.yabba_model.crate": "Kasa",
+	"item.yabba.painter": "Fıçı Boyacısı",
+	"lang.yabba.skin": "Görünüş: %s",
+	"block.yabba.decorative_block": "Dekoratif Blok"
 }

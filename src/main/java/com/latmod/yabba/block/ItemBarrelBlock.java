@@ -2,7 +2,6 @@ package com.latmod.yabba.block;
 
 import com.latmod.yabba.YabbaConfig;
 import com.latmod.yabba.YabbaRegistry;
-import com.latmod.yabba.item.HammerItem;
 import com.latmod.yabba.item.UpgradeItem;
 import com.mojang.serialization.MapCodec;
 import net.minecraft.ChatFormatting;
@@ -20,114 +19,39 @@ import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.TooltipFlag;
-import net.minecraft.world.item.context.BlockPlaceContext;
 import net.minecraft.world.level.BlockGetter;
 import net.minecraft.world.level.Explosion;
 import net.minecraft.world.level.Level;
-import net.minecraft.world.level.LevelReader;
-import net.minecraft.world.level.block.BaseEntityBlock;
 import net.minecraft.world.level.block.Block;
-import net.minecraft.world.level.block.HorizontalDirectionalBlock;
-import net.minecraft.world.level.block.Mirror;
-import net.minecraft.world.level.block.RenderShape;
-import net.minecraft.world.level.block.Rotation;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.entity.BlockEntityTicker;
 import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.block.state.BlockState;
-import net.minecraft.world.level.block.state.StateDefinition;
-import net.minecraft.world.level.block.state.properties.DirectionProperty;
-import net.minecraft.world.level.block.state.properties.EnumProperty;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.HitResult;
-import net.minecraft.world.phys.shapes.CollisionContext;
-import net.minecraft.world.phys.shapes.VoxelShape;
 
 import javax.annotation.Nullable;
-import java.util.EnumMap;
 import java.util.List;
-import java.util.Map;
 
 /**
  * @author LatvianModder
  */
-public class ItemBarrelBlock extends BaseEntityBlock
+public class ItemBarrelBlock extends SkinnedBlock
 {
 	public static final MapCodec<ItemBarrelBlock> CODEC = simpleCodec(ItemBarrelBlock::new);
-	public static final DirectionProperty FACING = HorizontalDirectionalBlock.FACING;
-
-	public static final EnumProperty<BarrelShape> SHAPE = EnumProperty.create("shape", BarrelShape.class);
-
-	private static final Map<BarrelShape, Map<Direction, VoxelShape>> VOXEL_SHAPES = new EnumMap<>(BarrelShape.class);
-
-	static
-	{
-		for (BarrelShape shape : BarrelShape.values())
-		{
-			Map<Direction, VoxelShape> map = new EnumMap<>(Direction.class);
-			Direction.Plane.HORIZONTAL.forEach(facing -> map.put(facing, shape.createVoxelShape(facing)));
-			VOXEL_SHAPES.put(shape, map);
-		}
-	}
-
 	private static final int EXTRACT_COOLDOWN = 3;
 	private static final int DOUBLE_CLICK_TICKS = 8;
 
 	public ItemBarrelBlock(Properties properties)
 	{
-		super(properties);
-		registerDefaultState(stateDefinition.any().setValue(FACING, Direction.NORTH).setValue(SHAPE, BarrelShape.BARREL));
+		super(BarrelShape.BARREL, properties);
 	}
 
 	@Override
 	protected MapCodec<ItemBarrelBlock> codec()
 	{
 		return CODEC;
-	}
-
-	@Override
-	protected void createBlockStateDefinition(StateDefinition.Builder<Block, BlockState> builder)
-	{
-		builder.add(FACING, SHAPE);
-	}
-
-	@Override
-	protected VoxelShape getShape(BlockState state, BlockGetter level, BlockPos pos, CollisionContext context)
-	{
-		return VOXEL_SHAPES.get(state.getValue(SHAPE)).get(state.getValue(FACING));
-	}
-
-	@Override
-	public ItemStack getCloneItemStack(LevelReader level, BlockPos pos, BlockState state)
-	{
-		ItemStack stack = super.getCloneItemStack(level, pos, state);
-		state.getValue(SHAPE).applyToBarrelItem(stack);
-		return stack;
-	}
-
-	@Override
-	public BlockState getStateForPlacement(BlockPlaceContext context)
-	{
-		return defaultBlockState().setValue(FACING, context.getHorizontalDirection().getOpposite());
-	}
-
-	@Override
-	protected BlockState rotate(BlockState state, Rotation rotation)
-	{
-		return state.setValue(FACING, rotation.rotate(state.getValue(FACING)));
-	}
-
-	@Override
-	protected BlockState mirror(BlockState state, Mirror mirror)
-	{
-		return state.rotate(mirror.getRotation(state.getValue(FACING)));
-	}
-
-	@Override
-	protected RenderShape getRenderShape(BlockState state)
-	{
-		return RenderShape.MODEL;
 	}
 
 	@Override
@@ -165,7 +89,7 @@ public class ItemBarrelBlock extends BaseEntityBlock
 
 	/**
 	 * Right-click inserts the held stack, a second quick click inserts everything that matches from the inventory.
-	 * Upgrades are installed and the hammer changes the shape instead. This is also called with an empty hand.
+	 * Upgrades are installed and the hammer and painter change the look instead. This is also called with an empty hand.
 	 */
 	@Override
 	protected ItemInteractionResult useItemOn(ItemStack stack, BlockState state, Level level, BlockPos pos, Player player, InteractionHand hand, BlockHitResult hit)
@@ -174,15 +98,14 @@ public class ItemBarrelBlock extends BaseEntityBlock
 		{
 			return ItemInteractionResult.SKIP_DEFAULT_BLOCK_INTERACTION; // Allows placing barrels against each other
 		}
+		else if (useTool(stack, state, level, pos))
+		{
+			return ItemInteractionResult.sidedSuccess(level.isClientSide);
+		}
 
 		if (hand == InteractionHand.MAIN_HAND && !level.isClientSide && level.getBlockEntity(pos) instanceof ItemBarrelBlockEntity barrel)
 		{
-			if (stack.getItem() instanceof HammerItem)
-			{
-				level.setBlockAndUpdate(pos, state.setValue(SHAPE, HammerItem.getShape(stack)));
-				return ItemInteractionResult.SUCCESS;
-			}
-			else if (stack.getItem() instanceof UpgradeItem upgrade)
+			if (stack.getItem() instanceof UpgradeItem upgrade)
 			{
 				Component error = barrel.installUpgrade(stack, upgrade, player);
 
@@ -214,16 +137,11 @@ public class ItemBarrelBlock extends BaseEntityBlock
 	@Override
 	public void appendHoverText(ItemStack stack, Item.TooltipContext context, List<Component> tooltip, TooltipFlag flag)
 	{
+		super.appendHoverText(stack, context, tooltip, flag);
+
 		BarrelContents contents = stack.get(YabbaRegistry.BARREL_CONTENTS);
 		BarrelUpgrades barrelUpgrades = stack.get(YabbaRegistry.BARREL_UPGRADES);
 		List<ItemStack> upgrades = barrelUpgrades == null ? List.of() : barrelUpgrades.stacks();
-
-		BarrelShape shape = BarrelShape.ofBarrelItem(stack);
-
-		if (shape != BarrelShape.BARREL)
-		{
-			tooltip.add(Component.translatable("lang.yabba.model", shape.getDisplayName()));
-		}
 
 		if (contents != null)
 		{

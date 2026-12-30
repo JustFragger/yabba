@@ -32,5 +32,8 @@
 	"yabba.yabba_model.block": "Block",
 	"yabba.yabba_model.block_window": "Block mit Fenster",
 	"yabba.yabba_model.block_borders": "Eingerahmter Block mit Fenster",
-	"yabba.yabba_model.crate": "Kiste"
+	"yabba.yabba_model.crate": "Kiste",
+	"item.yabba.painter": "Fassbemaler",
+	"lang.yabba.skin": "Aussehen: %s",
+	"block.yabba.decorative_block": "Dekorationsblock"
 }

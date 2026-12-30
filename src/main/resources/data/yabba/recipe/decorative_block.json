@@ -1,0 +1,22 @@
+{
+	"type": "minecraft:crafting_shaped",
+	"category": "building",
+	"group": "yabba:barrel",
+	"pattern": [
+		"PPP",
+		"PUP",
+		"PPP"
+	],
+	"key": {
+		"U": {
+			"item": "yabba:upgrade_blank"
+		},
+		"P": {
+			"tag": "minecraft:planks"
+		}
+	},
+	"result": {
+		"id": "yabba:decorative_block",
+		"count": 8
+	}
+}

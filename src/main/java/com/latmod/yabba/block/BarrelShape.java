@@ -9,6 +9,7 @@ import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.util.StringRepresentable;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.component.BlockItemStateProperties;
+import net.minecraft.world.level.block.Block;
 import net.minecraft.world.phys.shapes.Shapes;
 import net.minecraft.world.phys.shapes.VoxelShape;
 import net.neoforged.neoforge.network.codec.NeoForgeStreamCodecs;
@@ -74,20 +75,25 @@ public enum BarrelShape implements StringRepresentable
 		};
 	}
 
-	public static BarrelShape ofBarrelItem(ItemStack stack)
+	public static BarrelShape ofItem(ItemStack stack)
 	{
-		BarrelShape shape = stack.getOrDefault(DataComponents.BLOCK_STATE, BlockItemStateProperties.EMPTY).get(ItemBarrelBlock.SHAPE);
-		return shape == null ? BARREL : shape;
+		BarrelShape shape = stack.getOrDefault(DataComponents.BLOCK_STATE, BlockItemStateProperties.EMPTY).get(SkinnedBlock.SHAPE);
+		return shape == null ? getDefault(stack) : shape;
+	}
+
+	private static BarrelShape getDefault(ItemStack stack)
+	{
+		return Block.byItem(stack.getItem()).defaultBlockState().getOptionalValue(SkinnedBlock.SHAPE).orElse(BARREL);
 	}
 
 	/**
-	 * Default barrels get no extra data, so that they stack with crafted ones.
+	 * Blocks with their default shape get no extra data, so that they stack with crafted ones.
 	 */
-	public void applyToBarrelItem(ItemStack stack)
+	public void applyToItem(ItemStack stack)
 	{
-		if (this != BARREL)
+		if (this != getDefault(stack))
 		{
-			stack.set(DataComponents.BLOCK_STATE, BlockItemStateProperties.EMPTY.with(ItemBarrelBlock.SHAPE, this));
+			stack.set(DataComponents.BLOCK_STATE, BlockItemStateProperties.EMPTY.with(SkinnedBlock.SHAPE, this));
 		}
 	}
 }

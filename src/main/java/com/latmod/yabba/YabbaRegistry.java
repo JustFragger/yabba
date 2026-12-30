@@ -3,17 +3,22 @@ package com.latmod.yabba;
 import com.latmod.yabba.block.BarrelContents;
 import com.latmod.yabba.block.BarrelShape;
 import com.latmod.yabba.block.BarrelUpgrades;
+import com.latmod.yabba.block.DecorativeBlock;
+import com.latmod.yabba.block.DecorativeBlockEntity;
 import com.latmod.yabba.block.ItemBarrelBlock;
 import com.latmod.yabba.block.ItemBarrelBlockEntity;
 import com.latmod.yabba.core.Tier;
 import com.latmod.yabba.item.CreativeUpgradeItem;
 import com.latmod.yabba.item.HammerItem;
+import com.latmod.yabba.item.PainterItem;
 import com.latmod.yabba.item.TierUpgradeItem;
 import com.latmod.yabba.item.UpgradeItem;
 import com.latmod.yabba.net.SelectShapePayload;
+import com.latmod.yabba.net.SelectSkinPayload;
 import net.minecraft.core.component.DataComponentType;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.network.chat.Component;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.item.BlockItem;
 import net.minecraft.world.item.CreativeModeTab;
 import net.minecraft.world.item.Item;
@@ -38,16 +43,14 @@ public final class YabbaRegistry
 	private static final DeferredRegister.DataComponents COMPONENTS = DeferredRegister.createDataComponents(Registries.DATA_COMPONENT_TYPE, Yabba.MOD_ID);
 	private static final DeferredRegister<CreativeModeTab> TABS = DeferredRegister.create(Registries.CREATIVE_MODE_TAB, Yabba.MOD_ID);
 
-	public static final DeferredBlock<ItemBarrelBlock> ITEM_BARREL = BLOCKS.registerBlock("item_barrel", ItemBarrelBlock::new, BlockBehaviour.Properties.of()
-			.mapColor(MapColor.WOOD)
-			.strength(2F, 8F)
-			.sound(SoundType.WOOD)
-			.noOcclusion()
-			.isRedstoneConductor((state, level, pos) -> false)); // Also lets chests open below barrels
+	public static final DeferredBlock<ItemBarrelBlock> ITEM_BARREL = BLOCKS.registerBlock("item_barrel", ItemBarrelBlock::new, createProperties());
+	public static final DeferredBlock<DecorativeBlock> DECORATIVE_BLOCK = BLOCKS.registerBlock("decorative_block", DecorativeBlock::new, createProperties());
 
 	public static final DeferredItem<BlockItem> ITEM_BARREL_ITEM = ITEMS.registerSimpleBlockItem(ITEM_BARREL);
+	public static final DeferredItem<BlockItem> DECORATIVE_BLOCK_ITEM = ITEMS.registerSimpleBlockItem(DECORATIVE_BLOCK);
 
 	public static final DeferredItem<HammerItem> HAMMER = ITEMS.registerItem("hammer", HammerItem::new);
+	public static final DeferredItem<PainterItem> PAINTER = ITEMS.registerItem("painter", PainterItem::new);
 
 	public static final DeferredItem<Item> UPGRADE_BLANK = ITEMS.registerSimpleItem("upgrade_blank");
 	public static final DeferredItem<TierUpgradeItem> UPGRADE_IRON_TIER = ITEMS.registerItem("upgrade_iron_tier", p -> new TierUpgradeItem(Tier.IRON, p));
@@ -64,6 +67,9 @@ public final class YabbaRegistry
 
 	public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<ItemBarrelBlockEntity>> ITEM_BARREL_ENTITY = BLOCK_ENTITIES.register("item_barrel",
 			() -> BlockEntityType.Builder.of(ItemBarrelBlockEntity::new, ITEM_BARREL.get()).build(null));
+
+	public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<DecorativeBlockEntity>> DECORATIVE_BLOCK_ENTITY = BLOCK_ENTITIES.register("decorative_block",
+			() -> BlockEntityType.Builder.of(DecorativeBlockEntity::new, DECORATIVE_BLOCK.get()).build(null));
 
 	/**
 	 * What a barrel holds while it is an item. Absent when the barrel is empty, so that empty barrels stack.
@@ -83,6 +89,12 @@ public final class YabbaRegistry
 	public static final DeferredHolder<DataComponentType<?>, DataComponentType<BarrelShape>> SHAPE = COMPONENTS.registerComponentType("shape",
 			builder -> builder.persistent(BarrelShape.CODEC).networkSynchronized(BarrelShape.STREAM_CODEC));
 
+	/**
+	 * The skin of a barrel or decorative block, or the one selected on a painter. Absent for oak planks.
+	 */
+	public static final DeferredHolder<DataComponentType<?>, DataComponentType<ResourceLocation>> SKIN = COMPONENTS.registerComponentType("skin",
+			builder -> builder.persistent(ResourceLocation.CODEC).networkSynchronized(ResourceLocation.STREAM_CODEC));
+
 	public static final DeferredHolder<CreativeModeTab, CreativeModeTab> TAB = TABS.register("yabba", () -> CreativeModeTab.builder()
 			.title(Component.translatable("itemGroup.yabba"))
 			.icon(() -> ITEM_BARREL_ITEM.get().getDefaultInstance())
@@ -91,6 +103,16 @@ public final class YabbaRegistry
 
 	private YabbaRegistry()
 	{
+	}
+
+	private static BlockBehaviour.Properties createProperties()
+	{
+		return BlockBehaviour.Properties.of()
+				.mapColor(MapColor.WOOD)
+				.strength(2F, 8F)
+				.sound(SoundType.WOOD)
+				.noOcclusion()
+				.isRedstoneConductor((state, level, pos) -> false); // Also lets chests open below barrels
 	}
 
 	static void register(IEventBus modBus)
@@ -106,7 +128,9 @@ public final class YabbaRegistry
 
 	private static void registerPayloads(RegisterPayloadHandlersEvent event)
 	{
-		event.registrar("1").playToServer(SelectShapePayload.TYPE, SelectShapePayload.STREAM_CODEC, (payload, context) -> payload.handle(context.player()));
+		event.registrar("1")
+				.playToServer(SelectShapePayload.TYPE, SelectShapePayload.STREAM_CODEC, (payload, context) -> payload.handle(context.player()))
+				.playToServer(SelectSkinPayload.TYPE, SelectSkinPayload.STREAM_CODEC, (payload, context) -> payload.handle(context.player()));
 	}
 
 	private static void registerCapabilities(RegisterCapabilitiesEvent event)
